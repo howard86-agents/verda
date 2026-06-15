@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@verda/data": "*",
-    "sharp": "^0.34.1"
+    "sharp": "^0.35.1"
   },
   "devDependencies": {
     "@verda/typescript-config": "*",
