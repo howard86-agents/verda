@@ -35,7 +35,7 @@ jobs:
       NEXTAUTH_SECRET: ci-nextauth-secret
       AUTH_SECRET: ci-auth-secret
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           # Required for gitleaks to scan history, not just the tip commit.
           fetch-depth: 0
