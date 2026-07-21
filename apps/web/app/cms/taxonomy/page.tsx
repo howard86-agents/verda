@@ -166,34 +166,34 @@ export default function TaxonomyPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const { data: categories = [] } = useQuery<TaxItem[]>({
-    queryKey: ["cms-categories"],
     queryFn: async () => {
       const res = await fetch("/api/cms/categories", {
         headers: { "x-cms-role": role },
       });
       return res.json();
     },
+    queryKey: ["cms-categories"],
   });
 
   const { data: tags = [] } = useQuery<TaxItem[]>({
-    queryKey: ["cms-tags"],
     queryFn: async () => {
       const res = await fetch("/api/cms/tags", {
         headers: { "x-cms-role": role },
       });
       return res.json();
     },
+    queryKey: ["cms-tags"],
   });
 
   const addCategory = useMutation({
     mutationFn: async (name: string) => {
       await fetch("/api/cms/categories", {
-        method: "POST",
+        body: JSON.stringify({ name }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({ name }),
+        method: "POST",
       });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["cms-categories"] }),
@@ -202,12 +202,12 @@ export default function TaxonomyPage() {
   const renameCategory = useMutation({
     mutationFn: async ({ id, name }: { id: string; name: string }) => {
       await fetch(`/api/cms/categories/${id}`, {
-        method: "PUT",
+        body: JSON.stringify({ name }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({ name }),
+        method: "PUT",
       });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["cms-categories"] }),
@@ -216,30 +216,30 @@ export default function TaxonomyPage() {
   const deleteCategory = useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/cms/categories/${id}`, {
-        method: "DELETE",
         headers: { "x-cms-role": role },
+        method: "DELETE",
       });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Delete failed");
       }
     },
+    onError: (e: Error) => setDeleteError(e.message),
     onSuccess: () => {
       setDeleteError(null);
       qc.invalidateQueries({ queryKey: ["cms-categories"] });
     },
-    onError: (e: Error) => setDeleteError(e.message),
   });
 
   const addTag = useMutation({
     mutationFn: async (name: string) => {
       await fetch("/api/cms/tags", {
-        method: "POST",
+        body: JSON.stringify({ name }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({ name }),
+        method: "POST",
       });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["cms-tags"] }),
@@ -248,12 +248,12 @@ export default function TaxonomyPage() {
   const renameTag = useMutation({
     mutationFn: async ({ id, name }: { id: string; name: string }) => {
       await fetch(`/api/cms/tags/${id}`, {
-        method: "PUT",
+        body: JSON.stringify({ name }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({ name }),
+        method: "PUT",
       });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["cms-tags"] }),
@@ -262,19 +262,19 @@ export default function TaxonomyPage() {
   const deleteTag = useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/cms/tags/${id}`, {
-        method: "DELETE",
         headers: { "x-cms-role": role },
+        method: "DELETE",
       });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || "Delete failed");
       }
     },
+    onError: (e: Error) => setDeleteError(e.message),
     onSuccess: () => {
       setDeleteError(null);
       qc.invalidateQueries({ queryKey: ["cms-tags"] });
     },
-    onError: (e: Error) => setDeleteError(e.message),
   });
 
   return (

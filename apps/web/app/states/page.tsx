@@ -28,7 +28,7 @@ function StateCard({
 }
 
 function Shimmer({ w, h }: { w: string; h: string }) {
-  return <div className="shimmer" style={{ width: w, height: h }} />;
+  return <div className="shimmer" style={{ height: h, width: w }} />;
 }
 
 export default function StatesPage() {

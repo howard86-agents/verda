@@ -22,18 +22,18 @@ import { levelFor } from "@/lib/rewards";
 import { track } from "@/lib/track";
 
 const CORNERS = [
-  { pos: "top-[8px] left-[8px]", border: "border-t border-l" },
-  { pos: "top-[8px] right-[8px]", border: "border-t border-r" },
-  { pos: "bottom-[8px] left-[8px]", border: "border-b border-l" },
-  { pos: "bottom-[8px] right-[8px]", border: "border-b border-r" },
+  { border: "border-t border-l", pos: "top-[8px] left-[8px]" },
+  { border: "border-t border-r", pos: "top-[8px] right-[8px]" },
+  { border: "border-b border-l", pos: "bottom-[8px] left-[8px]" },
+  { border: "border-b border-r", pos: "bottom-[8px] right-[8px]" },
 ] as const;
 
 // Static fallback used until Dexie loads (e.g. first paint, SSR, or empty DB).
 // Once db.growthRules has been seeded the live values take over.
 const FALLBACK_RULES: GrowthRule[] = GROWTH_LEVELS.map((g) => ({
+  jp: g.jp,
   level: g.n,
   name: g.name,
-  jp: g.jp,
   threshold: g.threshold,
 }));
 
@@ -54,7 +54,7 @@ function formatDate(iso?: string): string {
   if (Number.isNaN(d.getTime())) {
     return iso;
   }
-  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+  return d.toLocaleDateString([], { day: "numeric", month: "short" });
 }
 
 function statusBadge(
@@ -269,14 +269,14 @@ function growthViewState(
   fallbackRules: GrowthRule[]
 ) {
   return {
-    items: growthState?.items ?? [],
-    ledger: growthState?.ledger ?? [],
-    streak: growthState?.streak ?? 0,
+    cap: growthState?.cap ?? GROWTH_CONFIG_DEFAULT_MAX_ITEMS,
     growthRules:
       growthState && growthState.rules.length > 0
         ? growthState.rules
         : fallbackRules,
-    cap: growthState?.cap ?? GROWTH_CONFIG_DEFAULT_MAX_ITEMS,
+    items: growthState?.items ?? [],
+    ledger: growthState?.ledger ?? [],
+    streak: growthState?.streak ?? 0,
   };
 }
 
@@ -289,21 +289,21 @@ function activeProgressLabels(
   if (activeItem) {
     return {
       eyebrow: `Active · Plant ${String(activeItem.sequence ?? 1).padStart(2, "0")}`,
-      title: nextLevel?.name ?? "Max",
       jp: nextLevel?.jp ?? "結実",
+      title: nextLevel?.name ?? "Max",
     };
   }
   if (atCap) {
-    return { eyebrow: "Collection · 完成", title: "All grown", jp: "—" };
+    return { eyebrow: "Collection · 完成", jp: "—", title: "All grown" };
   }
   if (hasCompleted) {
     return {
       eyebrow: "Next plant · 次の苗",
-      title: "Earn nutrients to start",
       jp: "—",
+      title: "Earn nutrients to start",
     };
   }
-  return { eyebrow: "Next · 次", title: "Awaiting first plant", jp: "—" };
+  return { eyebrow: "Next · 次", jp: "—", title: "Awaiting first plant" };
 }
 
 function ProgressPanel({
@@ -408,9 +408,9 @@ export default function Page() {
   // the legacy Dexie reads; real mode bypasses MSW and hits the
   // Postgres-backed Route Handler.
   const { data: growthState } = useQuery({
-    queryKey: ["growth", member?.id],
     enabled: !!member,
     queryFn: () => fetchGrowthState(member?.id ?? ""),
+    queryKey: ["growth", member?.id],
   });
 
   const { items, ledger, streak, growthRules, cap } = growthViewState(
@@ -424,12 +424,12 @@ export default function Page() {
         throw new Error("Cannot redeem: missing item or member");
       }
       const res = await fetch("/api/redemptions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          memberId: member.id,
           growthItemId: target.id,
+          memberId: member.id,
         }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
       });
       const data = (await res.json()) as
         | { ok: true; redemption: Redemption }
@@ -445,11 +445,11 @@ export default function Page() {
     },
     onSuccess: ({ item, redemption }) => {
       track("growth_item_redeemed", {
-        memberId: redemption.memberId,
         growthItemId: redemption.growthItemId,
         growthItemSequence: redemption.growthItemSequence,
-        redemptionId: redemption.id,
+        memberId: redemption.memberId,
         provider: redemption.provider,
+        redemptionId: redemption.id,
       });
       setRewardToast(redemption);
       qc.invalidateQueries({ queryKey: ["growth", item.memberId] });

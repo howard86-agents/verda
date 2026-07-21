@@ -130,7 +130,7 @@ function scoreArticle(article: Article, query: string): SearchHit | null {
   if (score === 0) {
     return null;
   }
-  return { article, score, matchedFields };
+  return { article, matchedFields, score };
 }
 
 /**

@@ -23,12 +23,12 @@ export async function uploadMediaAsset(
 ): Promise<MediaUploadResult> {
   const alt = file.name.replace(EXT_RE, "");
   const signRes = await fetch("/api/cms/media/sign", {
-    method: "POST",
+    body: JSON.stringify({ filename: file.name, mimeType: file.type }),
     headers: {
       "content-type": "application/json",
       "x-cms-role": role,
     },
-    body: JSON.stringify({ filename: file.name, mimeType: file.type }),
+    method: "POST",
   });
   if (!signRes.ok) {
     throw new Error("Could not sign media upload");
@@ -36,20 +36,15 @@ export async function uploadMediaAsset(
   const signed = (await signRes.json()) as SignedUploadResponse;
 
   const uploadRes = await fetch(signed.uploadUrl, {
-    method: signed.method,
-    headers: { "content-type": file.type },
     body: file,
+    headers: { "content-type": file.type },
+    method: signed.method,
   });
   if (!uploadRes.ok) {
     throw new Error("Could not upload media asset");
   }
 
   const metadataRes = await fetch("/api/cms/media", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-cms-role": role,
-    },
     body: JSON.stringify({
       alt,
       filename: file.name,
@@ -58,6 +53,11 @@ export async function uploadMediaAsset(
       provider: signed.provider,
       url: signed.publicUrl,
     }),
+    headers: {
+      "content-type": "application/json",
+      "x-cms-role": role,
+    },
+    method: "POST",
   });
   if (!metadataRes.ok) {
     throw new Error("Could not record media metadata");

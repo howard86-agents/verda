@@ -27,7 +27,6 @@ export default function CmsSubmissionsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const submissionsQuery = useQuery<ListResponse>({
-    queryKey: ["cms-submissions"],
     queryFn: async () => {
       const res = await fetch("/api/cms/submissions");
       if (!res.ok) {
@@ -35,23 +34,24 @@ export default function CmsSubmissionsPage() {
       }
       return (await res.json()) as ListResponse;
     },
+    queryKey: ["cms-submissions"],
   });
 
   const approve = useMutation({
     mutationFn: async (id: string) => doMutation(id, "approve", role),
+    onError: (e: Error) => setError(e.message),
     onSuccess: () => {
       setError(null);
       qc.invalidateQueries({ queryKey: ["cms-submissions"] });
     },
-    onError: (e: Error) => setError(e.message),
   });
   const reject = useMutation({
     mutationFn: async (id: string) => doMutation(id, "reject", role),
+    onError: (e: Error) => setError(e.message),
     onSuccess: () => {
       setError(null);
       qc.invalidateQueries({ queryKey: ["cms-submissions"] });
     },
-    onError: (e: Error) => setError(e.message),
   });
 
   const items = submissionsQuery.data?.items ?? [];
@@ -122,8 +122,8 @@ async function doMutation(
   const res = await fetch(
     `/api/cms/submissions/${encodeURIComponent(id)}/${action}`,
     {
-      method: "POST",
       headers: { "x-cms-role": role },
+      method: "POST",
     }
   );
   if (!res.ok) {

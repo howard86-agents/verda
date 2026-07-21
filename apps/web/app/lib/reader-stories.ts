@@ -13,9 +13,9 @@ async function fetchReaderStoriesByKind(
 ): Promise<Article[]> {
   const params = new URLSearchParams({
     kind,
-    sort: "latest",
-    page: "1",
     limit: "50",
+    page: "1",
+    sort: "latest",
   });
   const res = await fetch(`/api/stories?${params}`);
   if (!res.ok) {

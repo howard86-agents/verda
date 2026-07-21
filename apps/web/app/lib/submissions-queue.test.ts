@@ -4,32 +4,32 @@ import { db } from "./db";
 import { createSubmission } from "./reader-submissions";
 
 const VALID_BODY = JSON.stringify({
-  type: "doc",
   content: [
     {
-      type: "paragraph",
       content: [
         {
-          type: "text",
           text: "A short field note from the editorial desk on a slow Sunday.",
+          type: "text",
         },
       ],
+      type: "paragraph",
     },
   ],
+  type: "doc",
 });
 
 async function seedPending(memberId: string, title: string) {
   return await createSubmission({
+    draft: { bodyJson: VALID_BODY, title },
     memberId,
-    draft: { title, bodyJson: VALID_BODY },
   });
 }
 
 async function approveDirect(id: string): Promise<void> {
   // Mirrors the approve handler — flips to published with a stamp.
   await db.articles.update(id, {
-    status: "published",
     publishedAt: new Date().toISOString(),
+    status: "published",
   });
 }
 

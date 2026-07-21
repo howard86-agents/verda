@@ -26,12 +26,12 @@ export async function POST(
   }
 
   await prisma.article.update({
-    where: { id },
     data: {
-      status: "published",
       publishedAt: new Date(),
       scheduledAt: null,
+      status: "published",
     },
+    where: { id },
   });
 
   return NextResponse.json({ ok: true, status: "published" });

@@ -128,8 +128,8 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     const update = await prisma.article.updateMany({
-      where: { id: { in: articleIds } },
       data: dataFor(operation),
+      where: { id: { in: articleIds } },
     });
     results.push({ action, count: update.count, status: 200 });
   }

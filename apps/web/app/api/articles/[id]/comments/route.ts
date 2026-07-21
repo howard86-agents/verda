@@ -20,8 +20,8 @@ export async function GET(
   const { id: articleId } = await context.params;
 
   const comments = await prisma.comment.findMany({
-    where: { articleId, removedAt: null },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    where: { articleId, removedAt: null },
   });
 
   return NextResponse.json({ comments });
@@ -44,7 +44,7 @@ export async function POST(
 
   const userId = session.user.id;
   const comment = await prisma.comment.create({
-    data: { userId, articleId, body: body.trim() },
+    data: { articleId, body: body.trim(), userId },
   });
 
   // Award comment_post points (once per article)
@@ -68,19 +68,19 @@ async function awardCommentPost(
   try {
     await prisma.$transaction(async (tx) => {
       await tx.behaviorLog.create({
-        data: { userId, action: "comment_post", articleId },
+        data: { action: "comment_post", articleId, userId },
       });
       const last = await tx.pointLedgerEntry.findFirst({
-        where: { userId },
         orderBy: { id: "desc" },
+        where: { userId },
       });
       const balance = (last?.balanceAfter ?? 0) + rule.points;
       await tx.pointLedgerEntry.create({
         data: {
-          userId,
           amount: rule.points,
           balanceAfter: balance,
           reason: `comment_post: ${articleId}`,
+          userId,
         },
       });
     });

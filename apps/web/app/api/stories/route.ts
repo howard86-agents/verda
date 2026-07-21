@@ -73,18 +73,18 @@ export async function GET(request: Request): Promise<Response> {
 
   const [items, total] = await Promise.all([
     prisma.article.findMany({
-      where,
       orderBy,
       skip: (page - 1) * limit,
       take: limit,
+      where,
     }),
     prisma.article.count({ where }),
   ]);
 
   const body: StoriesListResponse = {
     items: items.map(serializeArticle),
-    total,
     page,
+    total,
     totalPages: Math.max(1, Math.ceil(total / limit)),
   };
   return NextResponse.json(body);

@@ -21,8 +21,8 @@ export async function POST(
 
   const { id } = await params;
   await prisma.article.update({
-    where: { id },
     data: { status: "unpublished" },
+    where: { id },
   });
 
   return NextResponse.json({ ok: true, status: "unpublished" });

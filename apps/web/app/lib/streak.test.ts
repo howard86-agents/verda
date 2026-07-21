@@ -7,9 +7,9 @@ import { computeStreak, isMaintainingStreak } from "./streak";
 
 function log(action: string, dayKey: string): BehaviorLog {
   return {
-    memberId: "m_4421",
     action,
     createdAt: `${dayKey}T08:00:00.000Z`,
+    memberId: "m_4421",
   };
 }
 
@@ -86,16 +86,16 @@ describe("streak_bonus reward rule (issue #92)", () => {
     await db.open();
     await db.rewardRules.bulkPut([
       {
-        id: "rr_streak_bonus",
         action: "streak_bonus",
-        points: 5,
         enabled: true,
+        id: "rr_streak_bonus",
         limitType: "per-day",
+        points: 5,
       },
     ]);
     await db.growthRules.bulkPut([
-      { level: 1, name: "Seed", jp: "種", threshold: 0 },
-      { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
+      { jp: "種", level: 1, name: "Seed", threshold: 0 },
+      { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
     ]);
   });
 

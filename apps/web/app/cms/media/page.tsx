@@ -98,8 +98,8 @@ export default function CmsMediaPage() {
   const handleDelete = useCallback(
     async (id: string) => {
       await fetch(`/api/cms/media/${id}`, {
-        method: "DELETE",
         headers: { "x-cms-role": role },
+        method: "DELETE",
       });
       await load();
     },

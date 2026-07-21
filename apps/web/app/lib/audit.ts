@@ -62,22 +62,22 @@ export async function adjustPoints(
   const now = new Date().toISOString();
 
   await db.pointLedger.add({
-    memberId: input.memberId,
     amount: input.amount,
     balanceAfter,
-    reason,
     createdAt: now,
+    memberId: input.memberId,
+    reason,
   });
 
   await db.auditLog.add({
     action: "point_adjust",
-    memberId: input.memberId,
     adminId: input.adminId,
     amount: input.amount,
-    balanceBefore,
     balanceAfter,
-    reason,
+    balanceBefore,
     createdAt: now,
+    memberId: input.memberId,
+    reason,
   });
 
   // Positive admin adjustments allocate nutrients into the multi-item
@@ -92,7 +92,7 @@ export async function adjustPoints(
   const growthRules = await db.growthRules.toArray();
   const level = levelFor(balanceAfter, growthRules);
 
-  return { balanceBefore, balanceAfter, level };
+  return { balanceAfter, balanceBefore, level };
 }
 
 export interface SoftDeleteInput {
@@ -121,10 +121,10 @@ export async function softDeleteMember(
   await db.members.update(input.memberId, { deletedAt });
   await db.auditLog.add({
     action: "member_delete",
-    memberId: input.memberId,
     adminId: input.adminId,
-    reason,
     createdAt: deletedAt,
+    memberId: input.memberId,
+    reason,
   });
   return { deletedAt };
 }

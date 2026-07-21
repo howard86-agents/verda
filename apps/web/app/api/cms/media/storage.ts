@@ -81,11 +81,11 @@ async function createSupabaseSignedUpload(
   const response = await fetch(
     `${baseUrl}/storage/v1/object/upload/sign/${bucket}/${storagePath}`,
     {
-      method: "POST",
       headers: {
-        authorization: `Bearer ${serviceRoleKey}`,
         apikey: serviceRoleKey,
+        authorization: `Bearer ${serviceRoleKey}`,
       },
+      method: "POST",
     }
   );
   if (!response.ok) {
@@ -141,13 +141,13 @@ async function deleteSupabaseObject(objectPath: string) {
   const response = await fetch(
     `${baseUrl}/storage/v1/object/${bucket}/remove`,
     {
-      method: "POST",
+      body: JSON.stringify({ prefixes: [storagePath] }),
       headers: {
-        authorization: `Bearer ${serviceRoleKey}`,
         apikey: serviceRoleKey,
+        authorization: `Bearer ${serviceRoleKey}`,
         "content-type": "application/json",
       },
-      body: JSON.stringify({ prefixes: [storagePath] }),
+      method: "POST",
     }
   );
   if (!response.ok) {

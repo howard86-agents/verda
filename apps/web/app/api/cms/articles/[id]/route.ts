@@ -62,6 +62,6 @@ export async function PUT(
     data.series = body.series;
   }
 
-  const updated = await prisma.article.update({ where: { id }, data });
+  const updated = await prisma.article.update({ data, where: { id } });
   return NextResponse.json(serializeArticle(updated));
 }

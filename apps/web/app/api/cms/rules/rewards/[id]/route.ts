@@ -45,7 +45,6 @@ export async function PUT(
     points: number;
   }>;
   const rule = await prisma.rewardRule.update({
-    where: { id },
     data: {
       ...(typeof body.points === "number" && Number.isFinite(body.points)
         ? { points: Math.floor(body.points) }
@@ -55,6 +54,7 @@ export async function PUT(
         ? { limitType: body.limitType }
         : {}),
     },
+    where: { id },
   });
   return NextResponse.json(rule);
 }

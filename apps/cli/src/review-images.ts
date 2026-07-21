@@ -61,10 +61,10 @@ interface ParsedArgs {
 function loadJobs(): Job[] {
   const jobs: Job[] = [];
   for (const s of STORIES) {
-    jobs.push({ kind: "stories", id: s.id, prompt: s.imagePrompt });
+    jobs.push({ id: s.id, kind: "stories", prompt: s.imagePrompt });
   }
   for (const r of SOCIAL) {
-    jobs.push({ kind: "social", id: r.id, prompt: r.imagePrompt });
+    jobs.push({ id: r.id, kind: "social", prompt: r.imagePrompt });
   }
   return jobs;
 }
@@ -144,7 +144,7 @@ async function runCodex(args: string[], prompt: string): Promise<string> {
       "--",
       prompt,
     ],
-    { stdout: "pipe", stderr: "pipe" }
+    { stderr: "pipe", stdout: "pipe" }
   );
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -262,9 +262,9 @@ async function processJob(
   console.log(`         reason: ${verdict.reason}`);
 
   cache[key] = {
-    verdict,
-    judged_at: new Date().toISOString(),
     applied: false,
+    judged_at: new Date().toISOString(),
+    verdict,
   };
 
   if (verdict.winner === "new") {

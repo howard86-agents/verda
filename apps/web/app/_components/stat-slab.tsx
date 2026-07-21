@@ -4,18 +4,18 @@
 
 const SIZES = {
   lg: {
-    pad: "px-6 py-[22px]",
-    n: "text-[44px]",
-    mt: "mt-[10px]",
     en: "text-[10.5px]",
     jp: "text-[12px]",
+    mt: "mt-[10px]",
+    n: "text-[44px]",
+    pad: "px-6 py-[22px]",
   },
   md: {
-    pad: "px-[22px] py-[18px]",
-    n: "text-[36px]",
-    mt: "mt-2",
     en: "text-[10px]",
     jp: "text-[11px]",
+    mt: "mt-2",
+    n: "text-[36px]",
+    pad: "px-[22px] py-[18px]",
   },
 } as const;
 

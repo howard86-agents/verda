@@ -28,27 +28,27 @@ export interface CommunityRewardRuleSeed {
 }
 
 export const REWARD_RULE_SUBMISSION_APPROVED: CommunityRewardRuleSeed = {
-  id: "rr_submission_approved",
   action: "submission_approved",
-  points: 20,
   enabled: true,
+  id: "rr_submission_approved",
   limitType: "per-article",
+  points: 20,
 };
 
 export const REWARD_RULE_COMMENT_POST: CommunityRewardRuleSeed = {
-  id: "rr_comment_post",
   action: "comment_post",
-  points: 3,
   enabled: true,
+  id: "rr_comment_post",
   limitType: "per-article",
+  points: 3,
 };
 
 export const REWARD_RULE_REACTION_REACT: CommunityRewardRuleSeed = {
-  id: "rr_reaction_react",
   action: "reaction_react",
-  points: 1,
   enabled: true,
+  id: "rr_reaction_react",
   limitType: "per-article",
+  points: 1,
 };
 
 /** Convenience: the three community rules, in display order. */
@@ -68,7 +68,7 @@ export const COMMUNITY_REWARD_RULE_LABELS: Record<
   string,
   { en: string; jp: string }
 > = {
-  submission_approved: { en: "Submission approved", jp: "投稿承認" },
   comment_post: { en: "Comment posted", jp: "コメント投稿" },
   reaction_react: { en: "Reaction", jp: "リアクション" },
+  submission_approved: { en: "Submission approved", jp: "投稿承認" },
 };

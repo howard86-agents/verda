@@ -34,7 +34,6 @@ interface ReadNextResponse {
  */
 export function DetailReader({ slug }: { slug: string }) {
   const articleQuery = useQuery<Article, Error>({
-    queryKey: ["story", slug],
     queryFn: async () => {
       const res = await fetch(`/api/stories/${encodeURIComponent(slug)}`);
       if (res.status === 404) {
@@ -47,6 +46,7 @@ export function DetailReader({ slug }: { slug: string }) {
       }
       return (await res.json()) as Article;
     },
+    queryKey: ["story", slug],
   });
 
   if (articleQuery.isLoading) {
@@ -105,13 +105,13 @@ function DetailReaderBody({ article }: { article: Article }) {
     track("story_read_complete", { articleId: article.id });
     try {
       const res = await fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "read_complete",
-          memberId: member.id,
           articleId: article.id,
+          memberId: member.id,
         }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
       });
       if (res.ok) {
         const data = (await res.json()) as {
@@ -348,7 +348,6 @@ function DetailSidebar({
 }) {
   const sectionName = sectionLabel(article);
   const readNextQuery = useQuery<ReadNextResponse>({
-    queryKey: ["story-read-next", article.kind, article.id],
     queryFn: async () => {
       // Pull a wider candidate pool than we'll show so the related
       // ranker (issue #100) has something to score against. The
@@ -356,9 +355,9 @@ function DetailSidebar({
       // round-trip stays small.
       const params = new URLSearchParams({
         kind: article.kind || "brand",
-        sort: "latest",
-        page: "1",
         limit: "12",
+        page: "1",
+        sort: "latest",
       });
       const res = await fetch(`/api/stories?${params}`);
       if (!res.ok) {
@@ -366,6 +365,7 @@ function DetailSidebar({
       }
       return (await res.json()) as ReadNextResponse;
     },
+    queryKey: ["story-read-next", article.kind, article.id],
   });
   const readNext = pickRelated(article, readNextQuery.data?.items ?? [], 2);
 

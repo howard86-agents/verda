@@ -61,7 +61,7 @@ export async function POST(
 
   // Toggle: if exists, remove; if not, create.
   const existing = await prisma.reaction.findUnique({
-    where: { userId_articleId_kind: { userId, articleId, kind } },
+    where: { userId_articleId_kind: { articleId, kind, userId } },
   });
 
   if (existing) {
@@ -69,7 +69,7 @@ export async function POST(
     return NextResponse.json({ toggled: false });
   }
 
-  await prisma.reaction.create({ data: { userId, articleId, kind } });
+  await prisma.reaction.create({ data: { articleId, kind, userId } });
 
   // Award reaction_react points (once per article, regardless of kind)
   await awardReaction(userId, articleId);
@@ -89,19 +89,19 @@ async function awardReaction(userId: string, articleId: string): Promise<void> {
   try {
     await prisma.$transaction(async (tx) => {
       await tx.behaviorLog.create({
-        data: { userId, action: "reaction_react", articleId },
+        data: { action: "reaction_react", articleId, userId },
       });
       const last = await tx.pointLedgerEntry.findFirst({
-        where: { userId },
         orderBy: { id: "desc" },
+        where: { userId },
       });
       const balance = (last?.balanceAfter ?? 0) + rule.points;
       await tx.pointLedgerEntry.create({
         data: {
-          userId,
           amount: rule.points,
           balanceAfter: balance,
           reason: `reaction_react: ${articleId}`,
+          userId,
         },
       });
     });

@@ -29,12 +29,12 @@ async function ensureDraftStatus(page: Page) {
   // Reset s01 to draft via the API so the Publish/Schedule branch is on.
   await page.evaluate(async () => {
     await fetch("/api/cms/articles/s01", {
-      method: "PUT",
+      body: JSON.stringify({ scheduledAt: undefined, status: "draft" }),
       headers: {
         "Content-Type": "application/json",
         "x-cms-role": "admin",
       },
-      body: JSON.stringify({ status: "draft", scheduledAt: undefined }),
+      method: "PUT",
     });
   });
 }
@@ -127,15 +127,15 @@ test("a due scheduled article auto-promotes to published on the next listing loa
   // reload the CMS list — the listing handler should auto-promote it.
   await page.evaluate(async () => {
     await fetch("/api/cms/articles/s01", {
-      method: "PUT",
+      body: JSON.stringify({
+        scheduledAt: "2020-01-01T00:00:00.000Z",
+        status: "scheduled",
+      }),
       headers: {
         "Content-Type": "application/json",
         "x-cms-role": "admin",
       },
-      body: JSON.stringify({
-        status: "scheduled",
-        scheduledAt: "2020-01-01T00:00:00.000Z",
-      }),
+      method: "PUT",
     });
   });
 

@@ -25,17 +25,17 @@ export type CmsAction =
 const POLICY: Record<CmsAction, CmsRole[]> = {
   create_draft: ["editor", "publisher", "admin"],
   edit_draft: ["editor", "publisher", "admin"],
-  publish: ["publisher", "admin"],
-  unpublish: ["publisher", "admin"],
-  manage_taxonomy: ["admin"],
   manage_rules: ["admin"],
-  point_adjust: ["admin", "customer-service"],
+  manage_taxonomy: ["admin"],
   member_delete: ["admin"],
-  upload_media: ["editor", "publisher", "admin"],
   // Comment moderation (issue #101) — same role surface as editorial
   // mutations (editor + publisher + admin) so the desk can clean up
   // discussion without needing the elevated admin role.
   moderate_comments: ["editor", "publisher", "admin"],
+  point_adjust: ["admin", "customer-service"],
+  publish: ["publisher", "admin"],
+  unpublish: ["publisher", "admin"],
+  upload_media: ["editor", "publisher", "admin"],
 };
 
 export function can(action: CmsAction, role: CmsRole): boolean {
@@ -43,10 +43,10 @@ export function can(action: CmsAction, role: CmsRole): boolean {
 }
 
 const ADMIN_IDS: Record<CmsRole, string> = {
-  editor: "admin_editor_01",
-  publisher: "admin_publisher_01",
   admin: "admin_admin_01",
   "customer-service": "admin_cs_01",
+  editor: "admin_editor_01",
+  publisher: "admin_publisher_01",
 };
 
 export function adminIdFor(role: CmsRole): string {
@@ -77,7 +77,7 @@ export function CmsAuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ role, setRole, adminId: adminIdFor(role) }),
+    () => ({ adminId: adminIdFor(role), role, setRole }),
     [role, setRole]
   );
 

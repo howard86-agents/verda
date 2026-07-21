@@ -15,16 +15,16 @@ interface RewardRuleDTO {
 }
 
 const LIMIT_TYPES = [
-  { value: "per-article", label: "Per article" },
-  { value: "per-day", label: "Per day" },
-  { value: "total", label: "Total (once)" },
-  { value: "campaign", label: "Per campaign" },
+  { label: "Per article", value: "per-article" },
+  { label: "Per day", value: "per-day" },
+  { label: "Total (once)", value: "total" },
+  { label: "Per campaign", value: "campaign" },
 ] as const;
 
 const ACTION_LABELS: Record<string, { en: string; jp: string }> = {
-  read_complete: { en: "Read complete", jp: "読了" },
-  daily_check_in: { en: "Daily check-in", jp: "日次サイン" },
   collect: { en: "Collect", jp: "保存" },
+  daily_check_in: { en: "Daily check-in", jp: "日次サイン" },
+  read_complete: { en: "Read complete", jp: "読了" },
   // Community rules (issue #104). Source-of-truth for the labels lives
   // in `lib/community-rewards.ts` so the CMS rules editor and the
   // runtime handlers stay in sync.
@@ -124,9 +124,9 @@ function RuleRow({ canEdit, onSave, rule, saving }: RuleRowProps) {
         onClick={() =>
           onSave({
             ...rule,
-            points,
             enabled,
             limitType,
+            points,
           })
         }
         type="button"
@@ -143,13 +143,13 @@ export default function RewardRulesPage() {
   const canEdit = can("manage_rules", role);
 
   const { data: rules = [], isLoading } = useQuery<RewardRuleDTO[]>({
-    queryKey: ["cms-reward-rules"],
     queryFn: async () => {
       const res = await fetch("/api/cms/rules/rewards", {
         headers: { "x-cms-role": role },
       });
       return res.json();
     },
+    queryKey: ["cms-reward-rules"],
   });
 
   const [savingId, setSavingId] = useState<string | null>(null);
@@ -158,16 +158,16 @@ export default function RewardRulesPage() {
   const updateRule = useMutation({
     mutationFn: async (next: RewardRuleDTO) => {
       const res = await fetch(`/api/cms/rules/rewards/${next.id}`, {
-        method: "PUT",
+        body: JSON.stringify({
+          enabled: next.enabled,
+          limitType: next.limitType,
+          points: next.points,
+        }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({
-          points: next.points,
-          enabled: next.enabled,
-          limitType: next.limitType,
-        }),
+        method: "PUT",
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => ({}))) as {
@@ -177,6 +177,7 @@ export default function RewardRulesPage() {
       }
       return (await res.json()) as RewardRuleDTO;
     },
+    onError: (e: Error) => setErrorMessage(e.message),
     onMutate: (next) => {
       setSavingId(next.id);
       setErrorMessage(null);
@@ -185,7 +186,6 @@ export default function RewardRulesPage() {
       setSavingId(null);
       qc.invalidateQueries({ queryKey: ["cms-reward-rules"] });
     },
-    onError: (e: Error) => setErrorMessage(e.message),
   });
 
   return (

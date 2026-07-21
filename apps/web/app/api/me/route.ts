@@ -21,9 +21,9 @@ export async function GET(): Promise<Response> {
   const { id, name, email, role } = session.user;
   return NextResponse.json({
     user: {
+      email: email ?? null,
       id,
       name: name ?? null,
-      email: email ?? null,
       role,
     },
   });

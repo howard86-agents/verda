@@ -107,26 +107,26 @@ export async function createSubmission(args: {
     .toString(36)
     .slice(2, 6)}`;
   const article: Article = {
-    id,
-    slug: slugForTitle(title),
-    kind: "submission",
-    status: "pending",
-    submittedBy: args.memberId,
-    cat: "",
-    tag: "reader",
-    title,
-    jp: "",
-    sum: "",
-    img: args.draft.coverUrl || "linear-gradient(135deg, #e9c4d0, #9a4a68)",
-    imagePrompt: "",
-    imageSeed: 0,
-    read: 0,
-    date: new Date().toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-    }),
     author: "",
     bodyJson: args.draft.bodyJson,
+    cat: "",
+    date: new Date().toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "short",
+    }),
+    id,
+    imagePrompt: "",
+    imageSeed: 0,
+    img: args.draft.coverUrl || "linear-gradient(135deg, #e9c4d0, #9a4a68)",
+    jp: "",
+    kind: "submission",
+    read: 0,
+    slug: slugForTitle(title),
+    status: "pending",
+    submittedBy: args.memberId,
+    sum: "",
+    tag: "reader",
+    title,
   };
   await db.articles.put(article);
   return article;

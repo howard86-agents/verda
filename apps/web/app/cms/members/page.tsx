@@ -32,7 +32,6 @@ export default function CmsMembersPage() {
   const [query, setQuery] = useState("");
 
   const { data, isLoading } = useQuery({
-    queryKey: ["cms-members", query],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (query) {
@@ -44,6 +43,7 @@ export default function CmsMembersPage() {
       }
       return (await res.json()) as MemberListResponse;
     },
+    queryKey: ["cms-members", query],
   });
 
   const items = data?.items ?? [];

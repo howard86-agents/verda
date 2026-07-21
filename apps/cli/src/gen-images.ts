@@ -33,16 +33,16 @@ function loadJobs(): Job[] {
   const jobs: Job[] = [];
   for (const s of STORIES) {
     jobs.push({
-      kind: "stories",
       id: s.id,
+      kind: "stories",
       prompt: s.imagePrompt,
       seed: s.imageSeed,
     });
   }
   for (const r of SOCIAL) {
     jobs.push({
-      kind: "social",
       id: r.id,
+      kind: "social",
       prompt: r.imagePrompt,
       seed: r.imageSeed,
     });
@@ -53,12 +53,12 @@ function loadJobs(): Job[] {
 function pollinationsUrl(prompt: string, seed: number): string {
   const composed = `${prompt}. ${STYLE_SUFFIX}`;
   const params = new URLSearchParams({
-    width: String(WIDTH),
+    enhance: "false",
     height: String(HEIGHT),
     model: MODEL,
-    seed: String(seed),
     nologo: "true",
-    enhance: "false",
+    seed: String(seed),
+    width: String(WIDTH),
   });
   return `https://image.pollinations.ai/prompt/${encodeURIComponent(composed)}?${params}`;
 }

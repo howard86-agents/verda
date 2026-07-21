@@ -42,12 +42,12 @@ async function seedCompletedItem(page: Page): Promise<SeededItem> {
               own.reduce((max, it) => Math.max(max, it.sequence ?? 0), 0) + 1;
             const id = await new Promise<number>((res, rej) => {
               const req = store.add({
+                completedAt: new Date().toISOString(),
+                createdAt: new Date().toISOString(),
+                level: 4,
                 memberId,
                 nutrients: 300,
-                level: 4,
                 sequence: nextSeq,
-                createdAt: new Date().toISOString(),
-                completedAt: new Date().toISOString(),
               });
               req.onsuccess = () => res(req.result as number);
               req.onerror = () => rej(req.error);
@@ -80,11 +80,11 @@ test("redeem flow: completed item is redeemable, dedup blocks the second attempt
   // First redeem succeeds and returns the mocked payload shape.
   const first = await page.evaluate(async (id) => {
     const res = await fetch("/api/redemptions", {
-      method: "POST",
+      body: JSON.stringify({ growthItemId: id, memberId: "m_4421" }),
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ memberId: "m_4421", growthItemId: id }),
+      method: "POST",
     });
-    return { status: res.status, body: await res.json() };
+    return { body: await res.json(), status: res.status };
   }, seeded.id);
   expect(first.status).toBe(200);
   expect(first.body.ok).toBe(true);
@@ -95,9 +95,9 @@ test("redeem flow: completed item is redeemable, dedup blocks the second attempt
   // The second attempt for the same growthItemId is rejected.
   const dup = await page.evaluate(async (id) => {
     const res = await fetch("/api/redemptions", {
-      method: "POST",
+      body: JSON.stringify({ growthItemId: id, memberId: "m_4421" }),
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ memberId: "m_4421", growthItemId: id }),
+      method: "POST",
     });
     return { status: res.status };
   }, seeded.id);

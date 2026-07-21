@@ -75,11 +75,11 @@ export function mockRewardFor(
   const expires = new Date(now);
   expires.setUTCDate(expires.getUTCDate() + 30);
   return {
-    provider: "mock",
-    rewardCode: `VERDA-PLANT-${padded}`,
     displayName: `Plant ${padded} reward`,
     expiresAt: expires.toISOString(),
     fulfillmentRef: null,
+    provider: "mock",
+    rewardCode: `VERDA-PLANT-${padded}`,
   };
 }
 
@@ -99,16 +99,16 @@ export function buildRedemption(args: {
     throw new Error("buildRedemption: growth item must have a numeric id");
   }
   return {
-    id,
-    memberId: item.memberId,
-    growthItemId: item.id,
-    growthItemSequence: item.sequence ?? 1,
     createdAt: now,
-    provider: payload.provider,
-    rewardCode: payload.rewardCode,
     displayName: payload.displayName,
     expiresAt: payload.expiresAt,
     fulfillmentRef: payload.fulfillmentRef,
+    growthItemId: item.id,
+    growthItemSequence: item.sequence ?? 1,
+    id,
+    memberId: item.memberId,
     metadata: payload.metadata,
+    provider: payload.provider,
+    rewardCode: payload.rewardCode,
   };
 }

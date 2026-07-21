@@ -8,16 +8,16 @@ describe("awardPoints() — collect once-per-article guard", () => {
     await db.open();
     await db.rewardRules.bulkPut([
       {
-        id: "rr_collect",
         action: "collect",
-        points: 2,
         enabled: true,
+        id: "rr_collect",
         limitType: "per-article",
+        points: 2,
       },
     ]);
     await db.growthRules.bulkPut([
-      { level: 1, name: "Seed", jp: "種", threshold: 0 },
-      { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
+      { jp: "種", level: 1, name: "Seed", threshold: 0 },
+      { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
     ]);
   });
 

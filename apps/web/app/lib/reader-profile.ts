@@ -143,13 +143,13 @@ export function composePublicReaderProfile(args: {
     // listing's ordering — keep the surfaces consistent.
     .sort((a, b) => b.date.localeCompare(a.date))
     .map<PublicReaderSubmission>((a) => ({
-      id: a.id,
-      slug: a.slug,
-      title: a.title,
       date: a.date,
-      kind: a.kind,
+      id: a.id,
       img: a.img,
+      kind: a.kind,
+      slug: a.slug,
       tag: a.tag,
+      title: a.title,
     }));
 
   const activeItem = pickActiveGrowthItem(growthItems);
@@ -168,14 +168,14 @@ export function composePublicReaderProfile(args: {
     .sort((a, b) => a.earnedAt.localeCompare(b.earnedAt));
 
   return {
+    badges: earnedBadges,
+    growth,
     member: {
       id: member.id,
-      name: member.name,
       joined: member.joined,
+      name: member.name,
     },
-    growth,
     submissions,
-    badges: earnedBadges,
   };
 }
 
@@ -185,8 +185,8 @@ function buildGrowthSummary(
 ): PublicReaderGrowth {
   const rule = rules.find((r) => r.level === item.level);
   return {
+    jp: rule?.jp ?? "種",
     level: item.level,
     name: rule?.name ?? "Seed",
-    jp: rule?.jp ?? "種",
   };
 }

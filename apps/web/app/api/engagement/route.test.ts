@@ -34,15 +34,15 @@ describe.skipIf(skip)("Collections API (issue #131)", () => {
   test("POST creates a collection and is idempotent", async () => {
     // Clean up
     await prisma.collection.deleteMany({
-      where: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      where: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
     await prisma.behaviorLog.deleteMany({
-      where: { userId: TEST_USER, action: "collect", articleId: TEST_ARTICLE },
+      where: { action: "collect", articleId: TEST_ARTICLE, userId: TEST_USER },
     });
 
     // Direct DB test (route requires auth session which is hard to mock in unit tests)
     const item = await prisma.collection.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      data: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
     expect(item.userId).toBe(TEST_USER);
     expect(item.articleId).toBe(TEST_ARTICLE);
@@ -51,7 +51,7 @@ describe.skipIf(skip)("Collections API (issue #131)", () => {
     let duplicateError = false;
     try {
       await prisma.collection.create({
-        data: { userId: TEST_USER, articleId: TEST_ARTICLE },
+        data: { articleId: TEST_ARTICLE, userId: TEST_USER },
       });
     } catch (error: unknown) {
       if (
@@ -68,18 +68,18 @@ describe.skipIf(skip)("Collections API (issue #131)", () => {
 
   test("DELETE removes a collection", async () => {
     await prisma.collection.deleteMany({
-      where: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      where: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
     await prisma.collection.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      data: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
 
     await prisma.collection.deleteMany({
-      where: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      where: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
 
     const count = await prisma.collection.count({
-      where: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      where: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
     expect(count).toBe(0);
   });
@@ -93,19 +93,19 @@ describe.skipIf(skip)("Comments API (issue #131)", () => {
 
   test("creates a comment and lists newest-first", async () => {
     await prisma.comment.deleteMany({
-      where: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      where: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
 
     const c1 = await prisma.comment.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE, body: "First" },
+      data: { articleId: TEST_ARTICLE, body: "First", userId: TEST_USER },
     });
     const c2 = await prisma.comment.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE, body: "Second" },
+      data: { articleId: TEST_ARTICLE, body: "Second", userId: TEST_USER },
     });
 
     const comments = await prisma.comment.findMany({
-      where: { articleId: TEST_ARTICLE, removedAt: null },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      where: { articleId: TEST_ARTICLE, removedAt: null },
     });
 
     expect(comments[0].id).toBe(c2.id);
@@ -114,17 +114,17 @@ describe.skipIf(skip)("Comments API (issue #131)", () => {
 
   test("soft-removal hides from readers but not moderators", async () => {
     await prisma.comment.deleteMany({
-      where: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      where: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
 
     const comment = await prisma.comment.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE, body: "Remove me" },
+      data: { articleId: TEST_ARTICLE, body: "Remove me", userId: TEST_USER },
     });
 
     // Soft-remove
     await prisma.comment.update({
-      where: { id: comment.id },
       data: { removedAt: new Date() },
+      where: { id: comment.id },
     });
 
     // Reader view: hidden
@@ -149,18 +149,18 @@ describe.skipIf(skip)("Reactions API (issue #131)", () => {
 
   test("unique constraint: one reaction per kind per user per article", async () => {
     await prisma.reaction.deleteMany({
-      where: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      where: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
 
     await prisma.reaction.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE, kind: "grew" },
+      data: { articleId: TEST_ARTICLE, kind: "grew", userId: TEST_USER },
     });
 
     // Same kind = duplicate error
     let duplicateError = false;
     try {
       await prisma.reaction.create({
-        data: { userId: TEST_USER, articleId: TEST_ARTICLE, kind: "grew" },
+        data: { articleId: TEST_ARTICLE, kind: "grew", userId: TEST_USER },
       });
     } catch (error: unknown) {
       if (
@@ -176,27 +176,27 @@ describe.skipIf(skip)("Reactions API (issue #131)", () => {
 
     // Different kind = allowed
     const r2 = await prisma.reaction.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE, kind: "learned" },
+      data: { articleId: TEST_ARTICLE, kind: "learned", userId: TEST_USER },
     });
     expect(r2.kind).toBe("learned");
   });
 
   test("toggle removes existing reaction", async () => {
     await prisma.reaction.deleteMany({
-      where: { userId: TEST_USER, articleId: TEST_ARTICLE },
+      where: { articleId: TEST_ARTICLE, userId: TEST_USER },
     });
 
     await prisma.reaction.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE, kind: "loved" },
+      data: { articleId: TEST_ARTICLE, kind: "loved", userId: TEST_USER },
     });
 
     // Toggle off
     const existing = await prisma.reaction.findUnique({
       where: {
         userId_articleId_kind: {
-          userId: TEST_USER,
           articleId: TEST_ARTICLE,
           kind: "loved",
+          userId: TEST_USER,
         },
       },
     });
@@ -207,9 +207,9 @@ describe.skipIf(skip)("Reactions API (issue #131)", () => {
     const after = await prisma.reaction.findUnique({
       where: {
         userId_articleId_kind: {
-          userId: TEST_USER,
           articleId: TEST_ARTICLE,
           kind: "loved",
+          userId: TEST_USER,
         },
       },
     });
@@ -222,13 +222,13 @@ describe.skipIf(skip)("Reactions API (issue #131)", () => {
     });
 
     await prisma.reaction.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE, kind: "grew" },
+      data: { articleId: TEST_ARTICLE, kind: "grew", userId: TEST_USER },
     });
     await prisma.reaction.create({
-      data: { userId: "m_6033", articleId: TEST_ARTICLE, kind: "grew" },
+      data: { articleId: TEST_ARTICLE, kind: "grew", userId: "m_6033" },
     });
     await prisma.reaction.create({
-      data: { userId: TEST_USER, articleId: TEST_ARTICLE, kind: "loved" },
+      data: { articleId: TEST_ARTICLE, kind: "loved", userId: TEST_USER },
     });
 
     const reactions = await prisma.reaction.findMany({
@@ -254,19 +254,19 @@ describe.skipIf(skip)("Engagement rewards (issue #131)", () => {
   test("collect reward is awarded once per article", async () => {
     const articleId = "reward-collect-131";
     await prisma.behaviorLog.deleteMany({
-      where: { userId: TEST_USER, action: "collect", articleId },
+      where: { action: "collect", articleId, userId: TEST_USER },
     });
 
     // First award
     await prisma.behaviorLog.create({
-      data: { userId: TEST_USER, action: "collect", articleId },
+      data: { action: "collect", articleId, userId: TEST_USER },
     });
 
     // Duplicate blocked by unique constraint
     let blocked = false;
     try {
       await prisma.behaviorLog.create({
-        data: { userId: TEST_USER, action: "collect", articleId },
+        data: { action: "collect", articleId, userId: TEST_USER },
       });
     } catch (error: unknown) {
       if (
@@ -284,17 +284,17 @@ describe.skipIf(skip)("Engagement rewards (issue #131)", () => {
   test("comment_post reward is awarded once per article", async () => {
     const articleId = "reward-comment-131";
     await prisma.behaviorLog.deleteMany({
-      where: { userId: TEST_USER, action: "comment_post", articleId },
+      where: { action: "comment_post", articleId, userId: TEST_USER },
     });
 
     await prisma.behaviorLog.create({
-      data: { userId: TEST_USER, action: "comment_post", articleId },
+      data: { action: "comment_post", articleId, userId: TEST_USER },
     });
 
     let blocked = false;
     try {
       await prisma.behaviorLog.create({
-        data: { userId: TEST_USER, action: "comment_post", articleId },
+        data: { action: "comment_post", articleId, userId: TEST_USER },
       });
     } catch (error: unknown) {
       if (
@@ -312,17 +312,17 @@ describe.skipIf(skip)("Engagement rewards (issue #131)", () => {
   test("reaction_react reward is awarded once per article", async () => {
     const articleId = "reward-reaction-131";
     await prisma.behaviorLog.deleteMany({
-      where: { userId: TEST_USER, action: "reaction_react", articleId },
+      where: { action: "reaction_react", articleId, userId: TEST_USER },
     });
 
     await prisma.behaviorLog.create({
-      data: { userId: TEST_USER, action: "reaction_react", articleId },
+      data: { action: "reaction_react", articleId, userId: TEST_USER },
     });
 
     let blocked = false;
     try {
       await prisma.behaviorLog.create({
-        data: { userId: TEST_USER, action: "reaction_react", articleId },
+        data: { action: "reaction_react", articleId, userId: TEST_USER },
       });
     } catch (error: unknown) {
       if (

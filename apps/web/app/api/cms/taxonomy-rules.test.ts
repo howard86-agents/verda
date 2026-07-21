@@ -64,9 +64,9 @@ describe.skipIf(skip)("CMS taxonomy routes (issue #135)", () => {
     const name = uniqueName("Duplicate Category");
     const create = await POST(
       new Request("http://localhost/api/cms/categories", {
-        method: "POST",
-        headers: cmsHeaders("admin"),
         body: JSON.stringify({ name }),
+        headers: cmsHeaders("admin"),
+        method: "POST",
       })
     );
     expect(create.status).toBe(201);
@@ -75,9 +75,9 @@ describe.skipIf(skip)("CMS taxonomy routes (issue #135)", () => {
     try {
       const duplicate = await POST(
         new Request("http://localhost/api/cms/categories", {
-          method: "POST",
-          headers: cmsHeaders("admin"),
           body: JSON.stringify({ name }),
+          headers: cmsHeaders("admin"),
+          method: "POST",
         })
       );
       expect(duplicate.status).toBe(409);
@@ -95,9 +95,9 @@ describe.skipIf(skip)("CMS taxonomy routes (issue #135)", () => {
     const nextName = uniqueName("Renamed Category");
     const create = await POST(
       new Request("http://localhost/api/cms/categories", {
-        method: "POST",
-        headers: cmsHeaders("admin"),
         body: JSON.stringify({ name }),
+        headers: cmsHeaders("admin"),
+        method: "POST",
       })
     );
     expect(create.status).toBe(201);
@@ -105,21 +105,21 @@ describe.skipIf(skip)("CMS taxonomy routes (issue #135)", () => {
 
     const article = await prisma.article.create({
       data: {
-        slug: `taxonomy-rename-${category.id}`,
-        title: "Renamed taxonomy article",
         cat: category.name,
-        tag: "taxonomy-test",
         kind: "brand",
+        slug: `taxonomy-rename-${category.id}`,
         status: "draft",
+        tag: "taxonomy-test",
+        title: "Renamed taxonomy article",
       },
     });
 
     try {
       const res = await PUT(
         new Request(`http://localhost/api/cms/categories/${category.id}`, {
-          method: "PUT",
-          headers: cmsHeaders("admin"),
           body: JSON.stringify({ name: nextName }),
+          headers: cmsHeaders("admin"),
+          method: "PUT",
         }),
         { params: Promise.resolve({ id: category.id }) }
       );
@@ -143,16 +143,16 @@ describe.skipIf(skip)("CMS taxonomy routes (issue #135)", () => {
     const duplicateName = uniqueName("Duplicate Tag");
     const originalRes = await POST(
       new Request("http://localhost/api/cms/tags", {
-        method: "POST",
-        headers: cmsHeaders("admin"),
         body: JSON.stringify({ name: originalName }),
+        headers: cmsHeaders("admin"),
+        method: "POST",
       })
     );
     const duplicateRes = await POST(
       new Request("http://localhost/api/cms/tags", {
-        method: "POST",
-        headers: cmsHeaders("admin"),
         body: JSON.stringify({ name: duplicateName }),
+        headers: cmsHeaders("admin"),
+        method: "POST",
       })
     );
     expect(originalRes.status).toBe(201);
@@ -163,9 +163,9 @@ describe.skipIf(skip)("CMS taxonomy routes (issue #135)", () => {
     try {
       const res = await PUT(
         new Request(`http://localhost/api/cms/tags/${original.id}`, {
-          method: "PUT",
-          headers: cmsHeaders("admin"),
           body: JSON.stringify({ name: duplicateName }),
+          headers: cmsHeaders("admin"),
+          method: "PUT",
         }),
         { params: Promise.resolve({ id: original.id }) }
       );
@@ -185,9 +185,9 @@ describe.skipIf(skip)("CMS taxonomy routes (issue #135)", () => {
     const name = uniqueName("Referenced Category");
     const create = await POST(
       new Request("http://localhost/api/cms/categories", {
-        method: "POST",
-        headers: cmsHeaders("admin"),
         body: JSON.stringify({ name }),
+        headers: cmsHeaders("admin"),
+        method: "POST",
       })
     );
     expect(create.status).toBe(201);
@@ -195,20 +195,20 @@ describe.skipIf(skip)("CMS taxonomy routes (issue #135)", () => {
 
     const article = await prisma.article.create({
       data: {
-        slug: `taxonomy-category-${category.id}`,
-        title: "Referenced taxonomy article",
         cat: category.name,
-        tag: "taxonomy-test",
         kind: "brand",
+        slug: `taxonomy-category-${category.id}`,
         status: "draft",
+        tag: "taxonomy-test",
+        title: "Referenced taxonomy article",
       },
     });
 
     try {
       const res = await DELETE(
         new Request(`http://localhost/api/cms/categories/${category.id}`, {
-          method: "DELETE",
           headers: cmsHeaders("admin"),
+          method: "DELETE",
         }),
         { params: Promise.resolve({ id: category.id }) }
       );
@@ -226,9 +226,9 @@ describe.skipIf(skip)("CMS taxonomy routes (issue #135)", () => {
     const { POST } = await import("./tags/route");
     const res = await POST(
       new Request("http://localhost/api/cms/tags", {
-        method: "POST",
-        headers: cmsHeaders("editor"),
         body: JSON.stringify({ name: uniqueName("Forbidden Tag") }),
+        headers: cmsHeaders("editor"),
+        method: "POST",
       })
     );
     expect(res.status).toBe(403);
@@ -245,18 +245,18 @@ describe.skipIf(skip)("CMS rule routes (issue #135)", () => {
       where: { level: 2 },
     });
     const beforeConfig = await prisma.growthConfig.upsert({
-      where: { id: "default" },
-      update: {},
       create: { id: "default", maxItemsPerMember: 3 },
+      update: {},
+      where: { id: "default" },
     });
 
     try {
       const updatedThreshold = before.threshold + 7;
       const ruleRes = await PUT_LEVEL(
         new Request("http://localhost/api/cms/rules/growth/2", {
-          method: "PUT",
-          headers: cmsHeaders("admin"),
           body: JSON.stringify({ threshold: updatedThreshold }),
+          headers: cmsHeaders("admin"),
+          method: "PUT",
         }),
         { params: Promise.resolve({ level: "2" }) }
       );
@@ -269,11 +269,11 @@ describe.skipIf(skip)("CMS rule routes (issue #135)", () => {
 
       const configRes = await PUT_CONFIG(
         new Request("http://localhost/api/cms/rules/growth/config", {
-          method: "PUT",
-          headers: cmsHeaders("admin"),
           body: JSON.stringify({
             maxItemsPerMember: beforeConfig.maxItemsPerMember + 1,
           }),
+          headers: cmsHeaders("admin"),
+          method: "PUT",
         })
       );
       expect(configRes.status).toBe(200);
@@ -295,17 +295,17 @@ describe.skipIf(skip)("CMS rule routes (issue #135)", () => {
       );
     } finally {
       await prisma.growthRule.update({
-        where: { level: before.level },
         data: {
           jp: before.jp,
           name: before.name,
           threshold: before.threshold,
         },
+        where: { level: before.level },
       });
       await prisma.growthConfig.upsert({
-        where: { id: "default" },
-        update: { maxItemsPerMember: beforeConfig.maxItemsPerMember },
         create: beforeConfig,
+        update: { maxItemsPerMember: beforeConfig.maxItemsPerMember },
+        where: { id: "default" },
       });
     }
   });
@@ -322,8 +322,8 @@ describe.skipIf(skip)("CMS rule routes (issue #135)", () => {
 
     await prisma.user.create({
       data: {
-        id: userId,
         email: `${userId}@example.com`,
+        id: userId,
         name: "Rule User",
       },
     });
@@ -332,9 +332,9 @@ describe.skipIf(skip)("CMS rule routes (issue #135)", () => {
       const newPoints = rule.points + 3;
       const res = await PUT(
         new Request(`http://localhost/api/cms/rules/rewards/${rule.id}`, {
-          method: "PUT",
-          headers: cmsHeaders("admin"),
           body: JSON.stringify({ points: newPoints }),
+          headers: cmsHeaders("admin"),
+          method: "PUT",
         }),
         { params: Promise.resolve({ id: rule.id }) }
       );
@@ -344,13 +344,13 @@ describe.skipIf(skip)("CMS rule routes (issue #135)", () => {
 
       const eventRes = await EVENT_POST(
         new Request("http://localhost/api/events", {
-          method: "POST",
-          headers: new Headers({ "content-type": "application/json" }),
           body: JSON.stringify({
-            userId,
             action: "read_complete",
             articleId,
+            userId,
           }),
+          headers: new Headers({ "content-type": "application/json" }),
+          method: "POST",
         })
       );
       expect(eventRes.status).toBe(200);
@@ -358,12 +358,12 @@ describe.skipIf(skip)("CMS rule routes (issue #135)", () => {
       expect(eventBody.points).toBeGreaterThanOrEqual(newPoints);
     } finally {
       await prisma.rewardRule.update({
-        where: { id: rule.id },
         data: {
           enabled: rule.enabled,
           limitType: rule.limitType,
           points: rule.points,
         },
+        where: { id: rule.id },
       });
       await prisma.behaviorLog.deleteMany({ where: { userId } });
       await prisma.pointLedgerEntry.deleteMany({ where: { userId } });

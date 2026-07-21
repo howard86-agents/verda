@@ -5,10 +5,10 @@ import { awardPoints, balanceFromLedger, levelFor } from "./rewards";
 
 describe("levelFor()", () => {
   const rules = [
-    { level: 1, name: "Seed", jp: "種", threshold: 0 },
-    { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
-    { level: 3, name: "Bloom", jp: "花", threshold: 150 },
-    { level: 4, name: "Fully grown", jp: "結実", threshold: 300 },
+    { jp: "種", level: 1, name: "Seed", threshold: 0 },
+    { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
+    { jp: "花", level: 3, name: "Bloom", threshold: 150 },
+    { jp: "結実", level: 4, name: "Fully grown", threshold: 300 },
   ];
 
   test("returns level 1 for 0 nutrients", () => {
@@ -44,18 +44,18 @@ describe("balanceFromLedger()", () => {
   test("returns balanceAfter of the latest entry", () => {
     const entries = [
       {
-        memberId: "m1",
         amount: 10,
         balanceAfter: 10,
-        reason: "read",
         createdAt: "2026-05-01T00:00:00Z",
+        memberId: "m1",
+        reason: "read",
       },
       {
-        memberId: "m1",
         amount: 5,
         balanceAfter: 15,
-        reason: "check-in",
         createdAt: "2026-05-02T00:00:00Z",
+        memberId: "m1",
+        reason: "check-in",
       },
     ];
     expect(balanceFromLedger(entries)).toBe(15);
@@ -64,18 +64,18 @@ describe("balanceFromLedger()", () => {
   test("handles out-of-order entries", () => {
     const entries = [
       {
-        memberId: "m1",
         amount: 5,
         balanceAfter: 25,
-        reason: "check-in",
         createdAt: "2026-05-03T00:00:00Z",
+        memberId: "m1",
+        reason: "check-in",
       },
       {
-        memberId: "m1",
         amount: 10,
         balanceAfter: 20,
-        reason: "read",
         createdAt: "2026-05-02T00:00:00Z",
+        memberId: "m1",
+        reason: "read",
       },
     ];
     expect(balanceFromLedger(entries)).toBe(25);
@@ -86,8 +86,8 @@ describe("awardPoints() — reads rewardRules live", () => {
   beforeEach(async () => {
     await db.open();
     await db.growthRules.bulkPut([
-      { level: 1, name: "Seed", jp: "種", threshold: 0 },
-      { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
+      { jp: "種", level: 1, name: "Seed", threshold: 0 },
+      { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
     ]);
   });
 
@@ -97,11 +97,11 @@ describe("awardPoints() — reads rewardRules live", () => {
 
   test("disabled rule awards 0 points and writes no ledger entry", async () => {
     await db.rewardRules.put({
-      id: "rr_collect",
       action: "collect",
-      points: 2,
       enabled: false,
+      id: "rr_collect",
       limitType: "per-article",
+      points: 2,
     });
     const result = await awardPoints("m_1", "collect", "s01");
     expect(result.points).toBe(0);
@@ -115,20 +115,20 @@ describe("awardPoints() — reads rewardRules live", () => {
 
   test("re-enabling a previously-disabled rule lets the next call award", async () => {
     await db.rewardRules.put({
-      id: "rr_collect",
       action: "collect",
-      points: 2,
       enabled: false,
+      id: "rr_collect",
       limitType: "per-article",
+      points: 2,
     });
     await awardPoints("m_1", "collect", "s01");
 
     await db.rewardRules.put({
-      id: "rr_collect",
       action: "collect",
-      points: 2,
       enabled: true,
+      id: "rr_collect",
       limitType: "per-article",
+      points: 2,
     });
     const result = await awardPoints("m_1", "collect", "s02");
     expect(result.points).toBe(2);
@@ -137,21 +137,21 @@ describe("awardPoints() — reads rewardRules live", () => {
 
   test("changing rule.points reflects on next award", async () => {
     await db.rewardRules.put({
-      id: "rr_read",
       action: "read_complete",
-      points: 10,
       enabled: true,
+      id: "rr_read",
       limitType: "per-article",
+      points: 10,
     });
     const first = await awardPoints("m_1", "read_complete", "s01");
     expect(first.points).toBe(10);
 
     await db.rewardRules.put({
-      id: "rr_read",
       action: "read_complete",
-      points: 25,
       enabled: true,
+      id: "rr_read",
       limitType: "per-article",
+      points: 25,
     });
     const second = await awardPoints("m_1", "read_complete", "s02");
     expect(second.points).toBe(25);
@@ -170,16 +170,16 @@ describe("awardPoints() — per-article limit type", () => {
     await db.open();
     await db.rewardRules.bulkPut([
       {
-        id: "rr_collect",
         action: "collect",
-        points: 2,
         enabled: true,
+        id: "rr_collect",
         limitType: "per-article",
+        points: 2,
       },
     ]);
     await db.growthRules.bulkPut([
-      { level: 1, name: "Seed", jp: "種", threshold: 0 },
-      { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
+      { jp: "種", level: 1, name: "Seed", threshold: 0 },
+      { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
     ]);
   });
 
@@ -212,14 +212,14 @@ describe("awardPoints() — per-day limit type", () => {
   beforeEach(async () => {
     await db.open();
     await db.rewardRules.put({
-      id: "rr_checkin",
       action: "daily_check_in",
-      points: 5,
       enabled: true,
+      id: "rr_checkin",
       limitType: "per-day",
+      points: 5,
     });
     await db.growthRules.bulkPut([
-      { level: 1, name: "Seed", jp: "種", threshold: 0 },
+      { jp: "種", level: 1, name: "Seed", threshold: 0 },
     ]);
   });
 
@@ -243,9 +243,9 @@ describe("awardPoints() — per-day limit type", () => {
   test("check-in dated yesterday does not block today", async () => {
     const yesterday = new Date(Date.now() - 86_400_000).toISOString();
     await db.behaviorLogs.add({
-      memberId: "m_1",
       action: "daily_check_in",
       createdAt: yesterday,
+      memberId: "m_1",
     });
     const result = await awardPoints("m_1", "daily_check_in");
     expect(result.points).toBe(5);
@@ -254,11 +254,11 @@ describe("awardPoints() — per-day limit type", () => {
 
   test("per-day guard is scoped to action — other actions are unaffected", async () => {
     await db.rewardRules.put({
-      id: "rr_other",
       action: "other_daily",
-      points: 1,
       enabled: true,
+      id: "rr_other",
       limitType: "per-day",
+      points: 1,
     });
     await awardPoints("m_1", "daily_check_in");
     const result = await awardPoints("m_1", "other_daily");
@@ -271,15 +271,15 @@ describe("awardPoints() — total limit type", () => {
   beforeEach(async () => {
     await db.open();
     await db.rewardRules.put({
-      id: "rr_signup_bonus",
       action: "signup_bonus",
-      points: 50,
       enabled: true,
+      id: "rr_signup_bonus",
       limitType: "total",
+      points: 50,
     });
     await db.growthRules.bulkPut([
-      { level: 1, name: "Seed", jp: "種", threshold: 0 },
-      { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
+      { jp: "種", level: 1, name: "Seed", threshold: 0 },
+      { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
     ]);
   });
 
@@ -312,17 +312,17 @@ describe("awardPoints() — multi-collectible growth (issue #67)", () => {
   beforeEach(async () => {
     await db.open();
     await db.rewardRules.put({
-      id: "rr_read",
       action: "read_complete",
-      points: 10,
       enabled: true,
+      id: "rr_read",
       limitType: "per-article",
+      points: 10,
     });
     await db.growthRules.bulkPut([
-      { level: 1, name: "Seed", jp: "種", threshold: 0 },
-      { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
-      { level: 3, name: "Bloom", jp: "花", threshold: 150 },
-      { level: 4, name: "Fully grown", jp: "結実", threshold: 300 },
+      { jp: "種", level: 1, name: "Seed", threshold: 0 },
+      { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
+      { jp: "花", level: 3, name: "Bloom", threshold: 150 },
+      { jp: "結実", level: 4, name: "Fully grown", threshold: 300 },
     ]);
     await db.growthConfig.put({ id: "default", maxItemsPerMember: 3 });
   });
@@ -347,11 +347,11 @@ describe("awardPoints() — multi-collectible growth (issue #67)", () => {
   test("subsequent rewards top up the active item until it completes", async () => {
     // Big award rule: 200 per call, max threshold = 300.
     await db.rewardRules.put({
-      id: "rr_big",
       action: "big_action",
-      points: 200,
       enabled: true,
+      id: "rr_big",
       limitType: "per-article",
+      points: 200,
     });
     await awardPoints("m_1", "big_action", "a1");
     const after1 = await db.growthItems
@@ -380,11 +380,11 @@ describe("awardPoints() — multi-collectible growth (issue #67)", () => {
   test("respects the configured cap and stops creating items at the limit", async () => {
     await db.growthConfig.put({ id: "default", maxItemsPerMember: 2 });
     await db.rewardRules.put({
-      id: "rr_huge",
       action: "huge_action",
-      points: 350,
       enabled: true,
+      id: "rr_huge",
       limitType: "per-article",
+      points: 350,
     });
     await awardPoints("m_1", "huge_action", "a1");
     await awardPoints("m_1", "huge_action", "a2");
@@ -411,11 +411,11 @@ describe("awardPoints() — multi-collectible growth (issue #67)", () => {
 
   test("disabled rule awards 0 points and does not create a growth item", async () => {
     await db.rewardRules.put({
-      id: "rr_off",
       action: "off_action",
-      points: 5,
       enabled: false,
+      id: "rr_off",
       limitType: "per-article",
+      points: 5,
     });
     await awardPoints("m_1", "off_action", "s01");
     const items = await db.growthItems

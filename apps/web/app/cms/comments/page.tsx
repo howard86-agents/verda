@@ -30,7 +30,6 @@ export default function CmsCommentsPage() {
   const [error, setError] = useState<string | null>(null);
 
   const commentsQuery = useQuery<ListResponse>({
-    queryKey: ["cms-comments"],
     queryFn: async () => {
       const res = await fetch("/api/cms/comments?limit=50");
       if (!res.ok) {
@@ -38,13 +37,14 @@ export default function CmsCommentsPage() {
       }
       return (await res.json()) as ListResponse;
     },
+    queryKey: ["cms-comments"],
   });
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/cms/comments/${encodeURIComponent(id)}`, {
-        method: "DELETE",
         headers: { "x-cms-role": role },
+        method: "DELETE",
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as {
@@ -54,12 +54,12 @@ export default function CmsCommentsPage() {
       }
       return id;
     },
+    onError: (e: Error) => {
+      setError(e.message);
+    },
     onSuccess: () => {
       setError(null);
       qc.invalidateQueries({ queryKey: ["cms-comments"] });
-    },
-    onError: (e: Error) => {
-      setError(e.message);
     },
   });
 
@@ -152,10 +152,10 @@ function CommentRow({
           </span>
           <span className="font-mono text-[10px] text-muted tracking-[0.06em]">
             {new Date(comment.createdAt).toLocaleString([], {
-              month: "short",
               day: "numeric",
               hour: "2-digit",
               minute: "2-digit",
+              month: "short",
             })}
           </span>
           {removed && (

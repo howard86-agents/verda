@@ -9,13 +9,13 @@ export async function growthPayload(): Promise<{
   const [rules, config] = await Promise.all([
     prisma.growthRule.findMany({ orderBy: { level: "asc" } }),
     prisma.growthConfig.upsert({
-      where: { id: "default" },
-      update: {},
       create: { id: "default", maxItemsPerMember: 3 },
+      update: {},
+      where: { id: "default" },
     }),
   ]);
 
-  return { rules, config };
+  return { config, rules };
 }
 
 export async function updateGrowthRule(
@@ -33,12 +33,12 @@ export async function updateGrowthRule(
 
   const threshold = integerOrNull(body.threshold);
   const rule = await prisma.growthRule.update({
-    where: { level },
     data: {
       ...(typeof body.name === "string" ? { name: body.name } : {}),
       ...(typeof body.jp === "string" ? { jp: body.jp } : {}),
       ...(threshold === null ? {} : { threshold }),
     },
+    where: { level },
   });
   return NextResponse.json(rule);
 }
@@ -52,9 +52,9 @@ export async function updateGrowthConfig(
   }
 
   const config = await prisma.growthConfig.upsert({
-    where: { id: "default" },
-    update: { maxItemsPerMember },
     create: { id: "default", maxItemsPerMember },
+    update: { maxItemsPerMember },
+    where: { id: "default" },
   });
   return NextResponse.json(config);
 }

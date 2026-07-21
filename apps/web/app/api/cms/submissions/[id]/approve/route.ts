@@ -35,12 +35,12 @@ export async function POST(
 
   const wasAlreadyPublished = article.status === "published";
   const updated = await prisma.article.update({
-    where: { id },
     data: {
-      status: "published",
       publishedAt: article.publishedAt ?? new Date(),
       scheduledAt: null,
+      status: "published",
     },
+    where: { id },
   });
 
   const points = wasAlreadyPublished
@@ -49,12 +49,12 @@ export async function POST(
   const newBadges = await evaluateBadges(article.submittedBy);
 
   return NextResponse.json({
-    ok: true,
-    id: updated.id,
-    status: updated.status,
-    points: points?.points ?? 0,
     balance: points?.balance ?? null,
+    id: updated.id,
     level: points?.level ?? null,
     newBadges,
+    ok: true,
+    points: points?.points ?? 0,
+    status: updated.status,
   });
 }

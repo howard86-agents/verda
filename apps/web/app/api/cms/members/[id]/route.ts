@@ -17,8 +17,8 @@ export async function GET(
 ): Promise<Response> {
   const { id } = await context.params;
   const profile = await prisma.memberProfile.findUnique({
-    where: { userId: id },
     include: { user: true },
+    where: { userId: id },
   });
 
   if (!profile) {
@@ -36,22 +36,22 @@ export async function GET(
   ] = await Promise.all([
     currentBalance(id),
     prisma.pointLedgerEntry.findMany({
-      where: { userId: id },
       orderBy: { createdAt: "desc" },
+      where: { userId: id },
     }),
     prisma.behaviorLog.findMany({
-      where: { userId: id },
       orderBy: { createdAt: "desc" },
+      where: { userId: id },
     }),
     prisma.growthItem.findMany({
-      where: { userId: id },
       orderBy: { sequence: "desc" },
+      where: { userId: id },
     }),
     prisma.growthRule.findMany({ orderBy: { level: "asc" } }),
     readCollections(id),
     prisma.auditLog.findMany({
-      where: { memberId: id },
       orderBy: { createdAt: "desc" },
+      where: { memberId: id },
     }),
   ]);
 
@@ -62,26 +62,26 @@ export async function GET(
   const nextRule = growthRules.find((rule) => rule.level === level + 1);
 
   return NextResponse.json({
-    member: {
-      id: profile.userId,
-      name: profile.displayName,
-      email: profile.user.email,
-      joined: profile.joined,
-      deletedAt: profile.deletedAt?.toISOString() ?? null,
-    },
+    auditLog: auditLog.map(serializeAuditLog),
     balance,
-    growth: {
-      level,
-      nutrients: activeGrowth?.nutrients ?? balance,
-      currentName: currentRule?.name ?? "Seed",
-      currentJp: currentRule?.jp ?? "種",
-      nextName: nextRule?.name ?? null,
-      nextThreshold: nextRule?.threshold ?? null,
-    },
-    ledger: ledger.map(serializeLedger),
     behaviorLogs: behaviorLogs.map(serializeBehaviorLog),
     collections,
-    auditLog: auditLog.map(serializeAuditLog),
+    growth: {
+      currentJp: currentRule?.jp ?? "種",
+      currentName: currentRule?.name ?? "Seed",
+      level,
+      nextName: nextRule?.name ?? null,
+      nextThreshold: nextRule?.threshold ?? null,
+      nutrients: activeGrowth?.nutrients ?? balance,
+    },
+    ledger: ledger.map(serializeLedger),
+    member: {
+      deletedAt: profile.deletedAt?.toISOString() ?? null,
+      email: profile.user.email,
+      id: profile.userId,
+      joined: profile.joined,
+      name: profile.displayName,
+    },
   });
 }
 
@@ -110,14 +110,14 @@ export async function DELETE(
   const adminId = adminIdForRequest(request);
   const result = await prisma.$transaction(async (tx) => {
     const deleted = await tx.memberProfile.update({
-      where: { userId: id },
       data: { deletedAt: new Date() },
+      where: { userId: id },
     });
     await tx.auditLog.create({
       data: {
-        memberId: id,
-        adminId,
         action: "member_delete",
+        adminId,
+        memberId: id,
         reason,
       },
     });
@@ -125,15 +125,15 @@ export async function DELETE(
   });
 
   return NextResponse.json({
-    ok: true,
     deletedAt: result.deletedAt?.toISOString() ?? null,
+    ok: true,
   });
 }
 
 async function readCollections(userId: string) {
   const rows = await prisma.collection.findMany({
-    where: { userId },
     orderBy: { createdAt: "desc" },
+    where: { userId },
   });
   if (rows.length === 0) {
     return [];
@@ -167,37 +167,37 @@ export function adminIdForRequest(request: Request): string {
 
 function serializeLedger(entry: Prisma.PointLedgerEntryGetPayload<object>) {
   return {
-    id: entry.id,
-    memberId: entry.userId,
-    userId: entry.userId,
     amount: entry.amount,
     balanceAfter: entry.balanceAfter,
-    reason: entry.reason,
     createdAt: entry.createdAt.toISOString(),
+    id: entry.id,
+    memberId: entry.userId,
+    reason: entry.reason,
+    userId: entry.userId,
   };
 }
 
 function serializeBehaviorLog(log: Prisma.BehaviorLogGetPayload<object>) {
   return {
-    id: log.id,
-    memberId: log.userId,
-    userId: log.userId,
     action: log.action,
     articleId: log.articleId ?? undefined,
     createdAt: log.createdAt.toISOString(),
+    id: log.id,
+    memberId: log.userId,
+    userId: log.userId,
   };
 }
 
 function serializeAuditLog(log: Prisma.AuditLogGetPayload<object>) {
   return {
-    id: log.id,
     action: log.action,
-    memberId: log.memberId,
     adminId: log.adminId,
     amount: log.amount ?? undefined,
-    balanceBefore: log.balanceBefore ?? undefined,
     balanceAfter: log.balanceAfter ?? undefined,
-    reason: log.reason,
+    balanceBefore: log.balanceBefore ?? undefined,
     createdAt: log.createdAt.toISOString(),
+    id: log.id,
+    memberId: log.memberId,
+    reason: log.reason,
   };
 }

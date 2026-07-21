@@ -10,50 +10,50 @@ import {
 import { Providers } from "./providers";
 
 const shippori = Shippori_Mincho({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--ff-display",
   display: "swap",
+  subsets: ["latin"],
+  variable: "--ff-display",
+  weight: ["400", "500", "700"],
 });
 
 const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--ff-sans",
   display: "swap",
+  subsets: ["latin"],
+  variable: "--ff-sans",
+  weight: ["400", "500", "600"],
 });
 
 const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--ff-mono",
   display: "swap",
+  subsets: ["latin"],
+  variable: "--ff-mono",
+  weight: ["400", "500"],
 });
 
 // Japanese faces — large; don't preload, used only for CJK glyph coverage.
 const notoSansJp = Noto_Sans_JP({
-  weight: ["400", "500"],
-  variable: "--ff-jp-sans",
   display: "swap",
   preload: false,
+  variable: "--ff-jp-sans",
+  weight: ["400", "500"],
 });
 
 const notoSerifJp = Noto_Serif_JP({
-  weight: ["400", "500", "700"],
-  variable: "--ff-jp-serif",
   display: "swap",
   preload: false,
+  variable: "--ff-jp-serif",
+  weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Verda · Story Center · 故事中心",
   description:
     "A multimedia story center — brand stories, reader submissions, and a growable garden of nutrient points.",
+  title: "Verda · Story Center · 故事中心",
 };
 
 export const viewport: Viewport = {
-  width: "device-width",
   initialScale: 1,
+  width: "device-width",
 };
 
 export default function RootLayout({

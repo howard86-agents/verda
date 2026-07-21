@@ -62,10 +62,10 @@ async function snapshotMember(memberId: string): Promise<MemberSnapshot> {
     .toArray();
   const commentsPosted = allComments.filter((c) => !c.removedAt).length;
   return {
-    reads,
-    highestLevel,
     approvedSubmissions,
     commentsPosted,
+    highestLevel,
+    reads,
   };
 }
 
@@ -124,9 +124,9 @@ export async function evaluateBadges(memberId: string): Promise<MemberBadge[]> {
       continue;
     }
     const row: MemberBadge = {
-      memberId,
       badgeId: id,
       earnedAt: now,
+      memberId,
     };
     try {
       await db.memberBadges.add(row);

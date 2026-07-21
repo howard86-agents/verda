@@ -18,12 +18,12 @@ interface UserSnapshot {
 
 async function snapshotUser(userId: string): Promise<UserSnapshot> {
   const reads = await prisma.behaviorLog.count({
-    where: { userId, action: "read_complete" },
+    where: { action: "read_complete", userId },
   });
 
   const items = await prisma.growthItem.findMany({
-    where: { userId },
     select: { level: true },
+    where: { userId },
   });
   const highestLevel = items.reduce(
     (max, it) => (it.level > max ? it.level : max),
@@ -32,17 +32,17 @@ async function snapshotUser(userId: string): Promise<UserSnapshot> {
 
   const approvedSubmissions = await prisma.article.count({
     where: {
-      submittedBy: userId,
-      status: "published",
       kind: { in: ["submission", "repost", "remix"] },
+      status: "published",
+      submittedBy: userId,
     },
   });
 
   const commentsPosted = await prisma.comment.count({
-    where: { userId, removedAt: null },
+    where: { removedAt: null, userId },
   });
 
-  return { reads, highestLevel, approvedSubmissions, commentsPosted };
+  return { approvedSubmissions, commentsPosted, highestLevel, reads };
 }
 
 function earnedSet(snapshot: UserSnapshot): Set<BadgeId> {
@@ -80,8 +80,8 @@ export async function evaluateBadges(userId: string): Promise<string[]> {
   }
 
   const owned = await prisma.memberBadge.findMany({
-    where: { userId },
     select: { badgeId: true },
+    where: { userId },
   });
   const ownedIds = new Set(owned.map((b) => b.badgeId));
 
@@ -91,7 +91,7 @@ export async function evaluateBadges(userId: string): Promise<string[]> {
       continue;
     }
     try {
-      await prisma.memberBadge.create({ data: { userId, badgeId } });
+      await prisma.memberBadge.create({ data: { badgeId, userId } });
       newBadges.push(badgeId);
     } catch (error: unknown) {
       // Unique constraint = already granted concurrently

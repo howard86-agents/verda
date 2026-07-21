@@ -57,9 +57,9 @@ export function useRewardToast(): RewardToastCtx {
 }
 
 const KIND_LABELS: Record<RewardToastKind, { label: string; jp: string }> = {
-  read: { label: "Story read", jp: "読了" },
-  check_in: { label: "Daily check-in", jp: "毎日のチェックイン" },
-  collect: { label: "Story saved", jp: "保存" },
+  check_in: { jp: "毎日のチェックイン", label: "Daily check-in" },
+  collect: { jp: "保存", label: "Story saved" },
+  read: { jp: "読了", label: "Story read" },
 };
 
 export function RewardToastProvider({

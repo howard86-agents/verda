@@ -9,10 +9,10 @@ import {
 } from "./growth-allocation";
 
 const RULES: GrowthRule[] = [
-  { level: 1, name: "Seed", jp: "種", threshold: 0 },
-  { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
-  { level: 3, name: "Bloom", jp: "花", threshold: 150 },
-  { level: 4, name: "Fully grown", jp: "結実", threshold: 300 },
+  { jp: "種", level: 1, name: "Seed", threshold: 0 },
+  { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
+  { jp: "花", level: 3, name: "Bloom", threshold: 150 },
+  { jp: "結実", level: 4, name: "Fully grown", threshold: 300 },
 ];
 
 describe("maxThresholdFor()", () => {
@@ -34,21 +34,21 @@ describe("activeItemOf() / nextSequence()", () => {
   test("picks the newest non-completed item by sequence", () => {
     const items: GrowthItem[] = [
       {
-        id: 1,
-        memberId: "m_1",
-        sequence: 1,
-        nutrients: 300,
-        level: 4,
-        createdAt: "2026-05-01T00:00:00Z",
         completedAt: "2026-05-02T00:00:00Z",
+        createdAt: "2026-05-01T00:00:00Z",
+        id: 1,
+        level: 4,
+        memberId: "m_1",
+        nutrients: 300,
+        sequence: 1,
       },
       {
-        id: 2,
-        memberId: "m_1",
-        sequence: 2,
-        nutrients: 100,
-        level: 2,
         createdAt: "2026-05-03T00:00:00Z",
+        id: 2,
+        level: 2,
+        memberId: "m_1",
+        nutrients: 100,
+        sequence: 2,
       },
     ];
     expect(activeItemOf(items)?.id).toBe(2);
@@ -58,13 +58,13 @@ describe("activeItemOf() / nextSequence()", () => {
   test("returns undefined when every existing item is completed", () => {
     const items: GrowthItem[] = [
       {
-        id: 1,
-        memberId: "m_1",
-        sequence: 1,
-        nutrients: 300,
-        level: 4,
-        createdAt: "2026-05-01T00:00:00Z",
         completedAt: "2026-05-02T00:00:00Z",
+        createdAt: "2026-05-01T00:00:00Z",
+        id: 1,
+        level: 4,
+        memberId: "m_1",
+        nutrients: 300,
+        sequence: 1,
       },
     ];
     expect(activeItemOf(items)).toBeUndefined();
@@ -85,11 +85,11 @@ describe("planAllocationWithDefaults() — first-item creation", () => {
     expect(plan.leftover).toBe(0);
     expect(plan.steps).toHaveLength(1);
     expect(plan.steps[0]).toMatchObject({
-      type: "create",
-      sequence: 1,
-      nutrients: 25,
-      level: 1,
       createdAt: "2026-05-21T00:00:00Z",
+      level: 1,
+      nutrients: 25,
+      sequence: 1,
+      type: "create",
     });
   });
 
@@ -103,12 +103,12 @@ describe("planAllocationWithDefaults() — incremental updates", () => {
   test("adds to the existing active item without creating a new one", () => {
     const items: GrowthItem[] = [
       {
-        id: 7,
-        memberId: "m_1",
-        sequence: 1,
-        nutrients: 100,
-        level: 2,
         createdAt: "2026-05-01T00:00:00Z",
+        id: 7,
+        level: 2,
+        memberId: "m_1",
+        nutrients: 100,
+        sequence: 1,
       },
     ];
     const plan = planAllocationWithDefaults(items, 25, 3, RULES);
@@ -116,27 +116,27 @@ describe("planAllocationWithDefaults() — incremental updates", () => {
     expect(plan.leftover).toBe(0);
     expect(plan.steps).toHaveLength(1);
     expect(plan.steps[0]).toMatchObject({
-      type: "update",
       id: 7,
-      nutrients: 125,
       level: 2,
+      nutrients: 125,
+      type: "update",
     });
   });
 
   test("updates the level when the new total crosses a threshold", () => {
     const items: GrowthItem[] = [
       {
-        id: 7,
-        memberId: "m_1",
-        sequence: 1,
-        nutrients: 145,
-        level: 2,
         createdAt: "2026-05-01T00:00:00Z",
+        id: 7,
+        level: 2,
+        memberId: "m_1",
+        nutrients: 145,
+        sequence: 1,
       },
     ];
     const plan = planAllocationWithDefaults(items, 10, 3, RULES);
     const step = plan.steps[0];
-    expect(step).toMatchObject({ type: "update", id: 7, nutrients: 155 });
+    expect(step).toMatchObject({ id: 7, nutrients: 155, type: "update" });
     if (step.type === "update") {
       expect(step.level).toBe(3);
     }
@@ -147,12 +147,12 @@ describe("planAllocationWithDefaults() — completion + overflow", () => {
   test("maxing the active item completes it and seeds the next one", () => {
     const items: GrowthItem[] = [
       {
-        id: 7,
-        memberId: "m_1",
-        sequence: 1,
-        nutrients: 290,
-        level: 3,
         createdAt: "2026-05-01T00:00:00Z",
+        id: 7,
+        level: 3,
+        memberId: "m_1",
+        nutrients: 290,
+        sequence: 1,
       },
     ];
     const plan = planAllocationWithDefaults(
@@ -168,32 +168,32 @@ describe("planAllocationWithDefaults() — completion + overflow", () => {
 
     const update = plan.steps[0];
     expect(update).toMatchObject({
-      type: "update",
-      id: 7,
-      nutrients: 300,
-      level: 4,
       completedAt: "2026-05-21T00:00:00Z",
+      id: 7,
+      level: 4,
+      nutrients: 300,
+      type: "update",
     });
 
     const created = plan.steps[1];
     expect(created).toMatchObject({
-      type: "create",
-      sequence: 2,
-      nutrients: 15,
-      level: 1,
       createdAt: "2026-05-21T00:00:00Z",
+      level: 1,
+      nutrients: 15,
+      sequence: 2,
+      type: "create",
     });
   });
 
   test("a single delta can complete one item and fully fill the next", () => {
     const items: GrowthItem[] = [
       {
-        id: 7,
-        memberId: "m_1",
-        sequence: 1,
-        nutrients: 290,
-        level: 3,
         createdAt: "2026-05-01T00:00:00Z",
+        id: 7,
+        level: 3,
+        memberId: "m_1",
+        nutrients: 290,
+        sequence: 1,
       },
     ];
     const plan = planAllocationWithDefaults(items, 320, 3, RULES);
@@ -205,10 +205,10 @@ describe("planAllocationWithDefaults() — completion + overflow", () => {
     const create1 = plan.steps[1];
     const create2 = plan.steps[2];
     expect(create1).toMatchObject({
-      type: "create",
-      sequence: 2,
-      nutrients: 300,
       level: 4,
+      nutrients: 300,
+      sequence: 2,
+      type: "create",
     });
     if (create1.type === "create") {
       // The freshly-created item that maxes out in the same allocation
@@ -217,10 +217,10 @@ describe("planAllocationWithDefaults() — completion + overflow", () => {
       expect(create1.completedAt).toBeTruthy();
     }
     expect(create2).toMatchObject({
-      type: "create",
-      sequence: 3,
-      nutrients: 10,
       level: 1,
+      nutrients: 10,
+      sequence: 3,
+      type: "create",
     });
     if (create2.type === "create") {
       expect(create2.completedAt).toBeFalsy();
@@ -249,31 +249,31 @@ describe("planAllocationWithDefaults() — cap enforcement", () => {
   test("blocks new items once the cap is reached", () => {
     const items: GrowthItem[] = [
       {
-        id: 1,
-        memberId: "m_1",
-        sequence: 1,
-        nutrients: 300,
-        level: 4,
-        createdAt: "2026-05-01T00:00:00Z",
         completedAt: "2026-05-02T00:00:00Z",
+        createdAt: "2026-05-01T00:00:00Z",
+        id: 1,
+        level: 4,
+        memberId: "m_1",
+        nutrients: 300,
+        sequence: 1,
       },
       {
-        id: 2,
-        memberId: "m_1",
-        sequence: 2,
-        nutrients: 300,
-        level: 4,
-        createdAt: "2026-05-03T00:00:00Z",
         completedAt: "2026-05-04T00:00:00Z",
+        createdAt: "2026-05-03T00:00:00Z",
+        id: 2,
+        level: 4,
+        memberId: "m_1",
+        nutrients: 300,
+        sequence: 2,
       },
       {
-        id: 3,
-        memberId: "m_1",
-        sequence: 3,
-        nutrients: 300,
-        level: 4,
-        createdAt: "2026-05-05T00:00:00Z",
         completedAt: "2026-05-06T00:00:00Z",
+        createdAt: "2026-05-05T00:00:00Z",
+        id: 3,
+        level: 4,
+        memberId: "m_1",
+        nutrients: 300,
+        sequence: 3,
       },
     ];
     const plan = planAllocationWithDefaults(items, 50, 3, RULES);
@@ -285,30 +285,30 @@ describe("planAllocationWithDefaults() — cap enforcement", () => {
   test("partial: completes the active item but does not spawn beyond cap", () => {
     const items: GrowthItem[] = [
       {
-        id: 1,
-        memberId: "m_1",
-        sequence: 1,
-        nutrients: 300,
-        level: 4,
-        createdAt: "2026-05-01T00:00:00Z",
         completedAt: "2026-05-02T00:00:00Z",
-      },
-      {
-        id: 2,
-        memberId: "m_1",
-        sequence: 2,
-        nutrients: 300,
+        createdAt: "2026-05-01T00:00:00Z",
+        id: 1,
         level: 4,
-        createdAt: "2026-05-03T00:00:00Z",
-        completedAt: "2026-05-04T00:00:00Z",
+        memberId: "m_1",
+        nutrients: 300,
+        sequence: 1,
       },
       {
-        id: 3,
+        completedAt: "2026-05-04T00:00:00Z",
+        createdAt: "2026-05-03T00:00:00Z",
+        id: 2,
+        level: 4,
         memberId: "m_1",
-        sequence: 3,
-        nutrients: 290,
-        level: 3,
+        nutrients: 300,
+        sequence: 2,
+      },
+      {
         createdAt: "2026-05-05T00:00:00Z",
+        id: 3,
+        level: 3,
+        memberId: "m_1",
+        nutrients: 290,
+        sequence: 3,
       },
     ];
     const plan = planAllocationWithDefaults(items, 25, 3, RULES);
@@ -316,10 +316,10 @@ describe("planAllocationWithDefaults() — cap enforcement", () => {
     expect(plan.leftover).toBe(15);
     expect(plan.steps).toHaveLength(1);
     expect(plan.steps[0]).toMatchObject({
-      type: "update",
       id: 3,
-      nutrients: 300,
       level: 4,
+      nutrients: 300,
+      type: "update",
     });
     if (plan.steps[0].type === "update") {
       expect(plan.steps[0].completedAt).toBeTruthy();
@@ -329,12 +329,12 @@ describe("planAllocationWithDefaults() — cap enforcement", () => {
   test("cap of 1 keeps the member to a single item", () => {
     const items: GrowthItem[] = [
       {
-        id: 1,
-        memberId: "m_1",
-        sequence: 1,
-        nutrients: 290,
-        level: 3,
         createdAt: "2026-05-01T00:00:00Z",
+        id: 1,
+        level: 3,
+        memberId: "m_1",
+        nutrients: 290,
+        sequence: 1,
       },
     ];
     const plan = planAllocationWithDefaults(items, 100, 1, RULES);

@@ -10,7 +10,6 @@ export function useCollectionIds() {
   const { member } = useAuth();
   const id = member?.id ?? "";
   return useQuery({
-    queryKey: ["collectionIds", id],
     enabled: !!member,
     queryFn: async () => {
       const res = await fetch(
@@ -21,6 +20,7 @@ export function useCollectionIds() {
         (c) => c.articleId
       );
     },
+    queryKey: ["collectionIds", id],
   });
 }
 
@@ -34,9 +34,9 @@ export function useToggleSave(articleId: string) {
   const save = useMutation({
     mutationFn: async () => {
       const res = await fetch("/api/collections", {
-        method: "POST",
+        body: JSON.stringify({ articleId, memberId: id }),
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ memberId: id, articleId }),
+        method: "POST",
       });
       return res.json() as Promise<{
         ok: boolean;
@@ -44,11 +44,21 @@ export function useToggleSave(articleId: string) {
         points?: number;
       }>;
     },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) {
+        qc.setQueryData(key, ctx.prev);
+      }
+    },
     onMutate: async () => {
       await qc.cancelQueries({ queryKey: key });
       const prev = qc.getQueryData<string[]>(key) ?? [];
       qc.setQueryData<string[]>(key, [...prev, articleId]);
       return { prev };
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: key });
+      qc.invalidateQueries({ queryKey: ["growth"] });
+      qc.invalidateQueries({ queryKey: ["ledger"] });
     },
     onSuccess: (data) => {
       // Only surface the reward toast when a save actually granted points.
@@ -62,16 +72,6 @@ export function useToggleSave(articleId: string) {
         pushToast({ kind: "collect", points: data.points });
       }
     },
-    onError: (_err, _vars, ctx) => {
-      if (ctx?.prev) {
-        qc.setQueryData(key, ctx.prev);
-      }
-    },
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: key });
-      qc.invalidateQueries({ queryKey: ["growth"] });
-      qc.invalidateQueries({ queryKey: ["ledger"] });
-    },
   });
 
   const unsave = useMutation({
@@ -82,6 +82,11 @@ export function useToggleSave(articleId: string) {
       );
       return res.json();
     },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) {
+        qc.setQueryData(key, ctx.prev);
+      }
+    },
     onMutate: async () => {
       await qc.cancelQueries({ queryKey: key });
       const prev = qc.getQueryData<string[]>(key) ?? [];
@@ -90,11 +95,6 @@ export function useToggleSave(articleId: string) {
         prev.filter((x) => x !== articleId)
       );
       return { prev };
-    },
-    onError: (_err, _vars, ctx) => {
-      if (ctx?.prev) {
-        qc.setQueryData(key, ctx.prev);
-      }
     },
     onSettled: () => {
       qc.invalidateQueries({ queryKey: key });

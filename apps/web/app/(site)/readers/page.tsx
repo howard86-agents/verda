@@ -35,8 +35,8 @@ export default function ReadersPage() {
   const [kindFilter, setKindFilter] = useState<SocialKind>("all");
 
   const { data: articles, isLoading } = useQuery<Article[]>({
-    queryKey: ["stories", "social"],
     queryFn: fetchReaderStories,
+    queryKey: ["stories", "social"],
   });
 
   if (isLoading) {

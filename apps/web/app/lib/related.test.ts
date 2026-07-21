@@ -6,20 +6,20 @@ const MINDFUL_PREFIX_RE = /^mindful_/;
 
 function fixture(id: string, partial: Partial<Article> = {}): Article {
   return {
-    id,
-    slug: id,
-    kind: "brand",
+    author: "Lin K.",
     cat: "",
-    tag: "",
-    title: `Story ${id}`,
-    jp: "",
-    sum: "",
-    img: "",
+    date: "May 18",
+    id,
     imagePrompt: "",
     imageSeed: 0,
+    img: "",
+    jp: "",
+    kind: "brand",
     read: 5,
-    date: "May 18",
-    author: "Lin K.",
+    slug: id,
+    sum: "",
+    tag: "",
+    title: `Story ${id}`,
     ...partial,
   };
 }
@@ -38,9 +38,9 @@ describe("pickRelated() — issue #100", () => {
 
   test("ranks shared section above unrelated candidates", () => {
     const pool = [
-      fixture("a", { section: "nutrition", date: "May 22" }),
-      fixture("b", { section: "mindful-living", date: "May 10" }),
-      fixture("c", { section: "movement", date: "May 20" }),
+      fixture("a", { date: "May 22", section: "nutrition" }),
+      fixture("b", { date: "May 10", section: "mindful-living" }),
+      fixture("c", { date: "May 20", section: "movement" }),
     ];
     const out = pickRelated(TARGET, pool, 2);
     expect(out[0]?.id).toBe("b");
@@ -64,9 +64,9 @@ describe("pickRelated() — issue #100", () => {
     // neither shared section nor tag overlap.
     const target = fixture("t", { section: "mindful-living", tag: "" });
     const pool = [
-      fixture("a", { section: "nutrition", date: "May 10" }),
-      fixture("b", { section: "mindful-living", date: "May 18", tag: "" }),
-      fixture("c", { section: "mindful-living", date: "May 20", tag: "" }),
+      fixture("a", { date: "May 10", section: "nutrition" }),
+      fixture("b", { date: "May 18", section: "mindful-living", tag: "" }),
+      fixture("c", { date: "May 20", section: "mindful-living", tag: "" }),
     ];
     const out = pickRelated(target, pool, 2);
     // 'b' and 'c' both score +3 for section, c is more recent — both
@@ -77,9 +77,9 @@ describe("pickRelated() — issue #100", () => {
   test("falls back to latest overall when no section overlap and no scores", () => {
     const target = fixture("t", { section: "mindful-living", tag: "" });
     const pool = [
-      fixture("a", { section: "nutrition", date: "May 10" }),
-      fixture("b", { section: "movement", date: "May 22" }),
-      fixture("c", { section: "recipes", date: "May 18" }),
+      fixture("a", { date: "May 10", section: "nutrition" }),
+      fixture("b", { date: "May 22", section: "movement" }),
+      fixture("c", { date: "May 18", section: "recipes" }),
     ];
     const out = pickRelated(target, pool, 2);
     expect(out.map((s) => s.id)).toEqual(["b", "c"]);
@@ -87,8 +87,8 @@ describe("pickRelated() — issue #100", () => {
 
   test("breaks score ties by date desc", () => {
     const pool = [
-      fixture("a", { section: "mindful-living", date: "May 10" }),
-      fixture("b", { section: "mindful-living", date: "May 22" }),
+      fixture("a", { date: "May 10", section: "mindful-living" }),
+      fixture("b", { date: "May 22", section: "mindful-living" }),
     ];
     const out = pickRelated(TARGET, pool, 2);
     expect(out.map((s) => s.id)).toEqual(["b", "a"]);
@@ -97,29 +97,29 @@ describe("pickRelated() — issue #100", () => {
   test("two different targets see meaningfully different lists", () => {
     const pool = [
       fixture("nutrition_old", {
+        date: "May 10",
         section: "nutrition",
         tag: "recipe",
-        date: "May 10",
       }),
       fixture("nutrition_new", {
+        date: "May 22",
         section: "nutrition",
         tag: "pantry",
-        date: "May 22",
       }),
       fixture("mindful_a", {
+        date: "May 18",
         section: "mindful-living",
         tag: "morning",
-        date: "May 18",
       }),
       fixture("mindful_b", {
+        date: "May 16",
         section: "mindful-living",
         tag: "journal",
-        date: "May 16",
       }),
       fixture("movement", {
+        date: "May 20",
         section: "movement",
         tag: "practice",
-        date: "May 20",
       }),
     ];
     const t1 = fixture("t1", {
@@ -151,19 +151,19 @@ describe("pickRelated() — issue #100", () => {
     // include it. The result must contain 'a' once.
     const pool = [
       fixture("a", {
+        date: "May 22",
         section: "mindful-living",
         tag: "morning",
-        date: "May 22",
       }),
       fixture("b", {
+        date: "May 18",
         section: "mindful-living",
         tag: "",
-        date: "May 18",
       }),
       fixture("c", {
+        date: "May 14",
         section: "mindful-living",
         tag: "",
-        date: "May 14",
       }),
     ];
     const out = pickRelated(TARGET, pool, 3);

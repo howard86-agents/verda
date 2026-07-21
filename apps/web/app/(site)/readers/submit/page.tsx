@@ -36,6 +36,8 @@ function ReaderSubmitForm() {
   const [done, setDone] = useState<string | null>(null);
 
   const editor = useEditor({
+    content: "",
+    editable: !submitting,
     extensions: [
       StarterKit.configure({ heading: { levels: [2, 3] } }),
       Link.configure({ openOnClick: false }),
@@ -44,8 +46,6 @@ function ReaderSubmitForm() {
         placeholder: "Tell us a story, a recipe, a small practice…",
       }),
     ],
-    content: "",
-    editable: !submitting,
   });
 
   const submit = useCallback(async () => {
@@ -55,9 +55,9 @@ function ReaderSubmitForm() {
     setError(null);
     const bodyJson = JSON.stringify(editor.getJSON());
     const draft: SubmissionDraft = {
-      title,
       bodyJson,
       coverUrl: coverUrl ?? undefined,
+      title,
     };
     const validation = validateSubmission(draft);
     if (!validation.ok) {
@@ -67,14 +67,14 @@ function ReaderSubmitForm() {
     setSubmitting(true);
     try {
       const res = await fetch("/api/readers/submissions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          memberId: member.id,
-          title: draft.title,
           bodyJson: draft.bodyJson,
           coverUrl: draft.coverUrl,
+          memberId: member.id,
+          title: draft.title,
         }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as {
@@ -84,8 +84,8 @@ function ReaderSubmitForm() {
       }
       const article = (await res.json()) as { id: string; slug: string };
       track("reader_submission_created", {
-        memberId: member.id,
         articleId: article.id,
+        memberId: member.id,
       });
       setDone(article.slug);
     } catch (e) {

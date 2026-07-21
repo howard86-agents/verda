@@ -9,18 +9,18 @@ import {
 } from "./reader-submissions";
 
 const VALID_BODY = JSON.stringify({
-  type: "doc",
   content: [
     {
-      type: "paragraph",
       content: [
         {
-          type: "text",
           text: "A short note about a small practice we kept all winter.",
+          type: "text",
         },
       ],
+      type: "paragraph",
     },
   ],
+  type: "doc",
 });
 
 describe("plainTextLength()", () => {
@@ -58,7 +58,7 @@ describe("slugForTitle()", () => {
 
 describe("validateSubmission()", () => {
   test("rejects an empty title", () => {
-    expect(validateSubmission({ title: "", bodyJson: VALID_BODY })).toEqual({
+    expect(validateSubmission({ bodyJson: VALID_BODY, title: "" })).toEqual({
       ok: false,
       reason: "Title is too short",
     });
@@ -66,20 +66,20 @@ describe("validateSubmission()", () => {
 
   test("rejects a too-long title", () => {
     expect(
-      validateSubmission({ title: "x".repeat(300), bodyJson: VALID_BODY })
+      validateSubmission({ bodyJson: VALID_BODY, title: "x".repeat(300) })
     ).toEqual({ ok: false, reason: "Title is too long" });
   });
 
   test("rejects a too-short body", () => {
     expect(
       validateSubmission({
-        title: "Some title",
         bodyJson: JSON.stringify({
-          type: "doc",
           content: [
-            { type: "paragraph", content: [{ type: "text", text: "hi" }] },
+            { content: [{ text: "hi", type: "text" }], type: "paragraph" },
           ],
+          type: "doc",
         }),
+        title: "Some title",
       })
     ).toEqual({
       ok: false,
@@ -89,7 +89,7 @@ describe("validateSubmission()", () => {
 
   test("accepts a valid draft", () => {
     expect(
-      validateSubmission({ title: "A walk after dinner", bodyJson: VALID_BODY })
+      validateSubmission({ bodyJson: VALID_BODY, title: "A walk after dinner" })
     ).toEqual({ ok: true });
   });
 });
@@ -105,11 +105,11 @@ describe("createSubmission() — issue #91", () => {
 
   test("persists a pending submission with submittedBy and kind=submission", async () => {
     const article = await createSubmission({
-      memberId: "m_4421",
       draft: {
-        title: "Reader: a small practice",
         bodyJson: VALID_BODY,
+        title: "Reader: a small practice",
       },
+      memberId: "m_4421",
     });
     expect(article.kind).toBe("submission");
     expect(article.status).toBe("pending");
@@ -124,8 +124,8 @@ describe("createSubmission() — issue #91", () => {
 
   test("does not appear in the published listing query", async () => {
     await createSubmission({
+      draft: { bodyJson: VALID_BODY, title: "Pending piece" },
       memberId: "m_4421",
-      draft: { title: "Pending piece", bodyJson: VALID_BODY },
     });
     const published = await db.articles
       .where("kind")
@@ -139,8 +139,8 @@ describe("createSubmission() — issue #91", () => {
     let threw = false;
     try {
       await createSubmission({
+        draft: { bodyJson: VALID_BODY, title: "" },
         memberId: "m_4421",
-        draft: { title: "", bodyJson: VALID_BODY },
       });
     } catch (e) {
       threw = true;

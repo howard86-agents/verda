@@ -34,10 +34,10 @@ function deriveInitial(name: string | null | undefined, email: string): string {
 
 function toAuthMember(member: typeof DEFAULT_MEMBER): AuthMember {
   return {
-    id: member.id,
     email: member.email,
-    name: member.name,
+    id: member.id,
     initial: deriveInitial(member.name, member.email),
+    name: member.name,
   };
 }
 
@@ -52,10 +52,10 @@ function readStoredMember(): AuthMember | null {
       return null;
     }
     return {
-      id: parsed.id,
       email: parsed.email,
-      name: parsed.name,
+      id: parsed.id,
       initial: parsed.initial ?? deriveInitial(parsed.name, parsed.email),
+      name: parsed.name,
     };
   } catch {
     return null;
@@ -94,5 +94,5 @@ export function useAuth(): AuthCtx {
     }
   }, []);
 
-  return useMemo(() => ({ member, login, logout }), [member, login, logout]);
+  return useMemo(() => ({ login, logout, member }), [member, login, logout]);
 }

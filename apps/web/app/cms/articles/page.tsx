@@ -15,12 +15,12 @@ const GRID = "grid-cols-[40px_3fr_1.3fr_0.9fr_0.9fr_0.9fr_40px]";
 
 function StatusPill({ s }: { s: string }) {
   const map: Record<string, { cls: string; label: string }> = {
+    draft: { cls: "bg-paper text-muted border-line", label: "DRAFT" },
     published: { cls: "bg-ink text-cream border-ink", label: "PUBLISHED" },
     scheduled: {
       cls: "bg-paper-alt text-vermilion border-vermilion",
       label: "SCHEDULED",
     },
-    draft: { cls: "bg-paper text-muted border-line", label: "DRAFT" },
     unpublished: {
       cls: "bg-paper text-muted border-line",
       label: "UNPUBLISHED",
@@ -86,12 +86,12 @@ export default function CmsArticlesPage() {
     async (action: string, extra?: Record<string, string>) => {
       setFeedback(null);
       const res = await fetch("/api/cms/articles/batch", {
-        method: "POST",
+        body: JSON.stringify({ action, ids: [...sel], ...extra }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({ ids: [...sel], action, ...extra }),
+        method: "POST",
       });
       if (res.ok) {
         const data = await res.json();
@@ -126,9 +126,9 @@ export default function CmsArticlesPage() {
 
   const counts = {
     all: articles.length,
+    draft: articles.filter((a) => a.status === "draft").length,
     published: articles.filter((a) => a.status === "published").length,
     scheduled: articles.filter((a) => a.status === "scheduled").length,
-    draft: articles.filter((a) => a.status === "draft").length,
     unpublished: articles.filter((a) => a.status === "unpublished").length,
   };
 

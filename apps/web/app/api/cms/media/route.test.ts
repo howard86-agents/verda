@@ -30,12 +30,12 @@ describe("CMS media signing authorization (issue #136)", () => {
     const { POST } = await import("./sign/route");
     const res = await POST(
       new Request("http://localhost/api/cms/media/sign", {
-        method: "POST",
-        headers: cmsHeaders("reader"),
         body: JSON.stringify({
           filename: "blocked.png",
           mimeType: "image/png",
         }),
+        headers: cmsHeaders("reader"),
+        method: "POST",
       })
     );
     // `reader` is not a valid CmsRole; guardRole returns 401, not 403.
@@ -46,9 +46,9 @@ describe("CMS media signing authorization (issue #136)", () => {
     const { POST } = await import("./sign/route");
     const res = await POST(
       new Request("http://localhost/api/cms/media/sign", {
-        method: "POST",
-        headers: cmsHeaders("editor"),
         body: JSON.stringify({ filename: "hero.png", mimeType: "image/png" }),
+        headers: cmsHeaders("editor"),
+        method: "POST",
       })
     );
     expect(res.status).toBe(200);
@@ -72,8 +72,6 @@ describe.skipIf(!ready)("CMS media metadata persistence (issue #136)", () => {
     const path = `media/test-${Date.now()}.png`;
     const res = await POST(
       new Request("http://localhost/api/cms/media", {
-        method: "POST",
-        headers: cmsHeaders("editor"),
         body: JSON.stringify({
           alt: "test asset",
           filename: "test.png",
@@ -82,6 +80,8 @@ describe.skipIf(!ready)("CMS media metadata persistence (issue #136)", () => {
           provider: "local",
           url: `/api/storage/local/public/${encodeURIComponent(path)}`,
         }),
+        headers: cmsHeaders("editor"),
+        method: "POST",
       })
     );
     expect(res.status).toBe(201);

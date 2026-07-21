@@ -38,32 +38,32 @@ interface SeedReader {
 // roster and submission queue.
 const SEEDED_READER_USERS: SeedReader[] = [
   {
-    id: MEMBER.memberId,
-    name: MEMBER.name,
     email: MEMBER.email,
-    joined: MEMBER.joined,
+    id: MEMBER.memberId,
     initial: MEMBER.initial,
+    joined: MEMBER.joined,
+    name: MEMBER.name,
   },
   {
-    id: "m_5102",
-    name: "Hana Watanabe",
     email: "hana.w@example.com",
-    joined: "Joined April 2024",
+    id: "m_5102",
     initial: "H",
+    joined: "Joined April 2024",
+    name: "Hana Watanabe",
   },
   {
-    id: "m_6033",
-    name: "Renji Park",
     email: "renji.p@example.com",
-    joined: "Joined May 2024",
+    id: "m_6033",
     initial: "R",
+    joined: "Joined May 2024",
+    name: "Renji Park",
   },
   {
-    id: "m_7188",
-    name: "Aiko Sato",
     email: "aiko.s@example.com",
-    joined: "Joined July 2024",
+    id: "m_7188",
     initial: "A",
+    joined: "Joined July 2024",
+    name: "Aiko Sato",
   },
 ];
 
@@ -76,27 +76,27 @@ interface SeedStaff {
 
 const SEEDED_STAFF_USERS: SeedStaff[] = [
   {
+    email: "editor@verda.local",
     id: "admin_editor_01",
     name: "Editor Eve",
-    email: "editor@verda.local",
     role: "editor",
   },
   {
+    email: "publisher@verda.local",
     id: "admin_publisher_01",
     name: "Publisher Pat",
-    email: "publisher@verda.local",
     role: "publisher",
   },
   {
+    email: "admin@verda.local",
     id: "admin_admin_01",
     name: "Admin Ada",
-    email: "admin@verda.local",
     role: "admin",
   },
   {
+    email: "cs@verda.local",
     id: "admin_cs_01",
     name: "Customer Service Cat",
-    email: "cs@verda.local",
     role: "customer_service",
   },
 ];
@@ -105,9 +105,9 @@ async function seedSections(): Promise<number> {
   await Promise.all(
     SECTIONS.map((section) =>
       prisma.section.upsert({
-        where: { id: section.id },
-        update: { name: section.name },
         create: section,
+        update: { name: section.name },
+        where: { id: section.id },
       })
     )
   );
@@ -118,32 +118,32 @@ async function seedArticles(): Promise<number> {
   const now = new Date();
   for (const story of STORIES.filter((s) => s.kind === "brand")) {
     const bodyJson = JSON.stringify({
-      type: "doc",
       content: [
         {
+          content: [{ text: story.sum, type: "text" }],
           type: "paragraph",
-          content: [{ type: "text", text: story.sum }],
         },
       ],
+      type: "doc",
     });
     const data: Prisma.ArticleUncheckedCreateInput = {
-      slug: story.slug,
-      kind: story.kind,
+      author: story.author,
+      bodyJson,
       cat: story.cat,
-      tag: story.tag,
-      title: story.title,
-      jp: story.jp,
-      sum: story.sum,
-      img: story.img,
+      date: story.date,
       imagePrompt: story.imagePrompt,
       imageSeed: story.imageSeed,
-      read: story.read,
-      date: story.date,
-      author: story.author,
-      section: story.section,
-      status: "published",
+      img: story.img,
+      jp: story.jp,
+      kind: story.kind,
       publishedAt: now,
-      bodyJson,
+      read: story.read,
+      section: story.section,
+      slug: story.slug,
+      status: "published",
+      sum: story.sum,
+      tag: story.tag,
+      title: story.title,
     };
     if (story.series) {
       data.series = { ...story.series } as Prisma.InputJsonObject;
@@ -152,9 +152,9 @@ async function seedArticles(): Promise<number> {
       data.submittedBy = story.submittedBy;
     }
     await prisma.article.upsert({
-      where: { slug: story.slug },
-      update: data,
       create: { id: story.id, ...data },
+      update: data,
+      where: { slug: story.slug },
     });
   }
   return prisma.article.count();
@@ -163,38 +163,38 @@ async function seedArticles(): Promise<number> {
 async function seedReaders(): Promise<number> {
   for (const reader of SEEDED_READER_USERS) {
     await prisma.user.upsert({
-      where: { email: reader.email },
       create: {
-        id: reader.id,
         email: reader.email,
-        name: reader.name,
-        role: "reader",
+        id: reader.id,
         memberProfile: {
           create: {
             displayName: reader.name,
-            joined: reader.joined,
             initial: reader.initial,
+            joined: reader.joined,
           },
         },
-      },
-      update: {
         name: reader.name,
         role: "reader",
+      },
+      update: {
         memberProfile: {
           upsert: {
             create: {
               displayName: reader.name,
-              joined: reader.joined,
               initial: reader.initial,
+              joined: reader.joined,
             },
             update: {
               displayName: reader.name,
-              joined: reader.joined,
               initial: reader.initial,
+              joined: reader.joined,
             },
           },
         },
+        name: reader.name,
+        role: "reader",
       },
+      where: { email: reader.email },
     });
   }
   return prisma.user.count({ where: { role: "reader" } });
@@ -203,10 +203,9 @@ async function seedReaders(): Promise<number> {
 async function seedStaff(): Promise<number> {
   for (const staff of SEEDED_STAFF_USERS) {
     await prisma.user.upsert({
-      where: { email: staff.email },
       create: {
-        id: staff.id,
         email: staff.email,
+        id: staff.id,
         name: staff.name,
         role: staff.role,
       },
@@ -214,6 +213,7 @@ async function seedStaff(): Promise<number> {
         name: staff.name,
         role: staff.role,
       },
+      where: { email: staff.email },
     });
   }
   return prisma.user.count({ where: { role: { not: "reader" } } });
@@ -223,69 +223,69 @@ async function seedGamificationRules(): Promise<void> {
   // Growth rules (4 levels)
   for (const g of GROWTH_LEVELS) {
     await prisma.growthRule.upsert({
+      create: { jp: g.jp, level: g.n, name: g.name, threshold: g.threshold },
+      update: { jp: g.jp, name: g.name, threshold: g.threshold },
       where: { level: g.n },
-      update: { name: g.name, jp: g.jp, threshold: g.threshold },
-      create: { level: g.n, name: g.name, jp: g.jp, threshold: g.threshold },
     });
   }
 
   // Growth config (cap = 3)
   await prisma.growthConfig.upsert({
-    where: { id: "default" },
-    update: { maxItemsPerMember: 3 },
     create: { id: "default", maxItemsPerMember: 3 },
+    update: { maxItemsPerMember: 3 },
+    where: { id: "default" },
   });
 
   // Reward rules (7 total: 4 core + 3 community)
   const rules = [
     {
-      id: "rr_read",
       action: "read_complete",
+      id: "rr_read",
+      limitType: "per-article",
       points: 10,
-      limitType: "per-article",
     },
     {
-      id: "rr_checkin",
       action: "daily_check_in",
-      points: 5,
+      id: "rr_checkin",
       limitType: "per-day",
+      points: 5,
     },
     {
-      id: "rr_collect",
       action: "collect",
+      id: "rr_collect",
+      limitType: "per-article",
       points: 2,
-      limitType: "per-article",
     },
     {
-      id: "rr_streak_bonus",
       action: "streak_bonus",
-      points: 5,
+      id: "rr_streak_bonus",
       limitType: "per-day",
+      points: 5,
     },
     {
-      id: "rr_submission_approved",
       action: "submission_approved",
+      id: "rr_submission_approved",
+      limitType: "per-article",
       points: 20,
-      limitType: "per-article",
     },
     {
-      id: "rr_comment_post",
       action: "comment_post",
-      points: 3,
+      id: "rr_comment_post",
       limitType: "per-article",
+      points: 3,
     },
     {
-      id: "rr_reaction_react",
       action: "reaction_react",
-      points: 1,
+      id: "rr_reaction_react",
       limitType: "per-article",
+      points: 1,
     },
   ];
   for (const r of rules) {
     await prisma.rewardRule.upsert({
-      where: { id: r.id },
-      update: { points: r.points, limitType: r.limitType, enabled: true },
       create: { ...r, enabled: true },
+      update: { enabled: true, limitType: r.limitType, points: r.points },
+      where: { id: r.id },
     });
   }
 }
@@ -297,9 +297,9 @@ async function seedTaxonomy(): Promise<{ categories: number; tags: number }> {
   for (const name of CATEGORIES.filter((category) => category !== "All")) {
     const id = slugify(name);
     await prisma.category.upsert({
-      where: { id },
-      update: { name },
       create: { id, name },
+      update: { name },
+      where: { id },
     });
   }
 
@@ -311,9 +311,9 @@ async function seedTaxonomy(): Promise<{ categories: number; tags: number }> {
   for (const name of tagNames) {
     const id = slugify(name);
     await prisma.tag.upsert({
-      where: { id },
-      update: { name },
       create: { id, name },
+      update: { name },
+      where: { id },
     });
   }
 

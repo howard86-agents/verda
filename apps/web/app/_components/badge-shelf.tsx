@@ -23,7 +23,6 @@ interface ShelfPayload {
 export function BadgeShelf() {
   const { member } = useAuth();
   const { data: shelf } = useQuery<ShelfPayload>({
-    queryKey: ["badge-shelf", member?.id],
     enabled: !!member,
     queryFn: async () => {
       const id = member?.id ?? "";
@@ -33,8 +32,9 @@ export function BadgeShelf() {
       for (const b of data.earned) {
         earnedAt[b.badgeId] = b.earnedAt;
       }
-      return { earnedIds, earnedAt };
+      return { earnedAt, earnedIds };
     },
+    queryKey: ["badge-shelf", member?.id],
   });
 
   const earned = new Set(shelf?.earnedIds ?? []);
@@ -121,5 +121,5 @@ function formatEarned(iso: string): string {
   if (Number.isNaN(d.getTime())) {
     return "";
   }
-  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+  return d.toLocaleDateString([], { day: "numeric", month: "short" });
 }

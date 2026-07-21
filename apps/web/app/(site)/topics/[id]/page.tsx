@@ -46,14 +46,13 @@ export default function TopicLandingPage() {
   const [page, setPage] = useState(1);
 
   const { data, isLoading, isError } = useQuery<ListingResponse>({
-    queryKey: ["topic", id, sort, page],
     queryFn: async () => {
       const url = new URLSearchParams({
         kind: "brand",
+        limit: String(PAGE_SIZE),
+        page: String(page),
         section: section.id,
         sort,
-        page: String(page),
-        limit: String(PAGE_SIZE),
       });
       const res = await fetch(`/api/stories?${url}`);
       if (!res.ok) {
@@ -61,6 +60,7 @@ export default function TopicLandingPage() {
       }
       return (await res.json()) as ListingResponse;
     },
+    queryKey: ["topic", id, sort, page],
   });
 
   if (isLoading) {

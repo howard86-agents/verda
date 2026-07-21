@@ -4,20 +4,20 @@ import { pickHomeFeed } from "./home";
 
 function fixture(id: string): Article {
   return {
-    id,
-    slug: id,
-    kind: "brand",
+    author: "Lin K.",
     cat: "Mindful Living",
-    tag: "morning",
-    title: `Story ${id}`,
-    jp: "",
-    sum: "",
-    img: "",
+    date: "May 18",
+    id,
     imagePrompt: "",
     imageSeed: 0,
+    img: "",
+    jp: "",
+    kind: "brand",
     read: 5,
-    date: "May 18",
-    author: "Lin K.",
+    slug: id,
+    sum: "",
+    tag: "morning",
+    title: `Story ${id}`,
   };
 }
 

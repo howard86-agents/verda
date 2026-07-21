@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<Response> {
   const submissions = await prisma.article.findMany({
-    where: { kind: "submission", status: "pending" },
     orderBy: { updatedAt: "asc" },
+    where: { kind: "submission", status: "pending" },
   });
   const submitterIds = [
     ...new Set(
@@ -20,8 +20,8 @@ export async function GET(): Promise<Response> {
   ];
   const submitters = submitterIds.length
     ? await prisma.user.findMany({
+        select: { email: true, id: true, name: true },
         where: { id: { in: submitterIds } },
-        select: { id: true, email: true, name: true },
       })
     : [];
   const submitterById = new Map(submitters.map((user) => [user.id, user]));

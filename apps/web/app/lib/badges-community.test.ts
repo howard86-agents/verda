@@ -7,33 +7,33 @@ const MEMBER_ID = "m_5102";
 
 async function seedApprovedSubmission(id: string, kind = "submission") {
   await db.articles.put({
-    id,
-    slug: id,
-    kind,
+    author: "",
     cat: "",
-    tag: "reader",
-    title: `Reader item ${id}`,
-    jp: "",
-    sum: "",
-    img: "linear-gradient(135deg, #fff, #000)",
+    date: "2d",
+    id,
     imagePrompt: "",
     imageSeed: 1,
+    img: "linear-gradient(135deg, #fff, #000)",
+    jp: "",
+    kind,
     read: 0,
-    date: "2d",
-    author: "",
-    submittedBy: MEMBER_ID,
+    slug: id,
     status: "published",
+    submittedBy: MEMBER_ID,
+    sum: "",
+    tag: "reader",
+    title: `Reader item ${id}`,
   });
 }
 
 async function seedComment(id: string, articleId = "s01") {
   await db.comments.put({
-    id,
     articleId,
+    createdAt: new Date().toISOString(),
+    id,
     memberId: MEMBER_ID,
     memberName: "Hana Watanabe",
     text: "A note from a reader.",
-    createdAt: new Date().toISOString(),
   });
 }
 
@@ -60,22 +60,22 @@ describe("evaluateBadges() — community badges (issue #105)", () => {
 
   test("does not award first_submission for a pending submission", async () => {
     await db.articles.put({
-      id: "r_pending",
-      slug: "r_pending",
-      kind: "submission",
+      author: "",
       cat: "",
-      tag: "reader",
-      title: "Pending",
-      jp: "",
-      sum: "",
-      img: "linear-gradient(135deg, #fff, #000)",
+      date: "2d",
+      id: "r_pending",
       imagePrompt: "",
       imageSeed: 1,
+      img: "linear-gradient(135deg, #fff, #000)",
+      jp: "",
+      kind: "submission",
       read: 0,
-      date: "2d",
-      author: "",
-      submittedBy: MEMBER_ID,
+      slug: "r_pending",
       status: "pending",
+      submittedBy: MEMBER_ID,
+      sum: "",
+      tag: "reader",
+      title: "Pending",
     });
     const awarded = await evaluateBadges(MEMBER_ID);
     expect(awarded.map((b) => b.badgeId)).not.toContain("first_submission");
@@ -83,22 +83,22 @@ describe("evaluateBadges() — community badges (issue #105)", () => {
 
   test("does not award first_submission for someone else's submission", async () => {
     await db.articles.put({
-      id: "r_other",
-      slug: "r_other",
-      kind: "submission",
+      author: "",
       cat: "",
-      tag: "reader",
-      title: "Other",
-      jp: "",
-      sum: "",
-      img: "linear-gradient(135deg, #fff, #000)",
+      date: "2d",
+      id: "r_other",
       imagePrompt: "",
       imageSeed: 1,
+      img: "linear-gradient(135deg, #fff, #000)",
+      jp: "",
+      kind: "submission",
       read: 0,
-      date: "2d",
-      author: "",
-      submittedBy: "m_other",
+      slug: "r_other",
       status: "published",
+      submittedBy: "m_other",
+      sum: "",
+      tag: "reader",
+      title: "Other",
     });
     const awarded = await evaluateBadges(MEMBER_ID);
     expect(awarded.map((b) => b.badgeId)).not.toContain("first_submission");
@@ -112,13 +112,13 @@ describe("evaluateBadges() — community badges (issue #105)", () => {
 
   test("does not award commenter when the only comment was soft-removed", async () => {
     await db.comments.put({
-      id: "c_removed",
       articleId: "s01",
+      createdAt: new Date().toISOString(),
+      id: "c_removed",
       memberId: MEMBER_ID,
       memberName: "Hana Watanabe",
-      text: "deleted by mod",
-      createdAt: new Date().toISOString(),
       removedAt: new Date().toISOString(),
+      text: "deleted by mod",
     });
     const awarded = await evaluateBadges(MEMBER_ID);
     expect(awarded.map((b) => b.badgeId)).not.toContain("commenter");
@@ -136,16 +136,16 @@ describe("evaluateBadges() — community badges (issue #105)", () => {
 
   test("storage layer rejects a duplicate first_submission insert", async () => {
     await db.memberBadges.add({
-      memberId: MEMBER_ID,
       badgeId: "first_submission",
       earnedAt: new Date().toISOString(),
+      memberId: MEMBER_ID,
     });
     let threw = false;
     try {
       await db.memberBadges.add({
-        memberId: MEMBER_ID,
         badgeId: "first_submission",
         earnedAt: new Date().toISOString(),
+        memberId: MEMBER_ID,
       });
     } catch {
       threw = true;

@@ -22,11 +22,11 @@ export async function POST(
   const { id } = await params;
   const body = (await request.json()) as { scheduledAt: string };
   await prisma.article.update({
-    where: { id },
     data: {
-      status: "scheduled",
       scheduledAt: new Date(body.scheduledAt),
+      status: "scheduled",
     },
+    where: { id },
   });
 
   return NextResponse.json({ ok: true, status: "scheduled" });

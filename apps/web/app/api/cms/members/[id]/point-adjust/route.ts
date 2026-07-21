@@ -60,10 +60,10 @@ export async function POST(
   await prisma.$transaction(async (tx) => {
     await tx.pointLedgerEntry.create({
       data: {
-        userId: id,
         amount,
         balanceAfter,
         reason,
+        userId: id,
       },
     });
     if (amount > 0) {
@@ -71,22 +71,22 @@ export async function POST(
     }
     await tx.auditLog.create({
       data: {
-        memberId: id,
-        adminId,
         action: "point_adjust",
+        adminId,
         amount,
-        balanceBefore,
         balanceAfter,
+        balanceBefore,
+        memberId: id,
         reason,
       },
     });
   });
 
   return NextResponse.json({
-    ok: true,
-    balanceBefore,
-    balanceAfter,
     balance: balanceAfter,
+    balanceAfter,
+    balanceBefore,
     level: await levelForBalance(balanceAfter),
+    ok: true,
   });
 }

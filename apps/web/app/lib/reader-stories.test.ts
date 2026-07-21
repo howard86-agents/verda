@@ -33,9 +33,9 @@ describe("fetchReaderStories", () => {
 
   test("merges items from paginated /api/stories responses", async () => {
     const byKind: Record<string, Article[]> = {
-      submission: [article("submission-1", "submission")],
-      repost: [article("repost-1", "repost")],
       remix: [article("remix-1", "remix")],
+      repost: [article("repost-1", "repost")],
+      submission: [article("submission-1", "submission")],
     };
     const urls: string[] = [];
 
@@ -61,9 +61,9 @@ describe("fetchReaderStories", () => {
       byKind.remix[0],
     ]);
     expect(urls).toEqual([
-      "/api/stories?kind=submission&sort=latest&page=1&limit=50",
-      "/api/stories?kind=repost&sort=latest&page=1&limit=50",
-      "/api/stories?kind=remix&sort=latest&page=1&limit=50",
+      "/api/stories?kind=submission&limit=50&page=1&sort=latest",
+      "/api/stories?kind=repost&limit=50&page=1&sort=latest",
+      "/api/stories?kind=remix&limit=50&page=1&sort=latest",
     ]);
   });
 });

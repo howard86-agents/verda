@@ -22,17 +22,17 @@ export async function POST(request: Request): Promise<Response> {
 
   const body = (await request.json()) as Record<string, unknown>;
   const data: Prisma.ArticleCreateInput = {
-    slug: (body.slug as string) || `draft-${Date.now().toString(36)}`,
-    kind: (body.kind as string) || "brand",
+    author: (body.author as string) || "",
+    bodyJson: (body.bodyJson as string) || "",
     cat: (body.cat as string) || "",
+    img: (body.img as string) || "",
+    jp: (body.jp as string) || "",
+    kind: (body.kind as string) || "brand",
+    slug: (body.slug as string) || `draft-${Date.now().toString(36)}`,
+    status: "draft",
+    sum: (body.sum as string) || "",
     tag: (body.tag as string) || "",
     title: (body.title as string) || "Untitled",
-    jp: (body.jp as string) || "",
-    sum: (body.sum as string) || "",
-    img: (body.img as string) || "",
-    author: (body.author as string) || "",
-    status: "draft",
-    bodyJson: (body.bodyJson as string) || "",
   };
 
   if (typeof body.section === "string" && body.section) {

@@ -14,7 +14,7 @@ export function publicVisibilityWhere(): Prisma.ArticleWhereInput {
   return {
     OR: [
       { status: "published" },
-      { status: "scheduled", scheduledAt: { lte: new Date() } },
+      { scheduledAt: { lte: new Date() }, status: "scheduled" },
     ],
   };
 }

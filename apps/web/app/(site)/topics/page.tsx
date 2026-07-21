@@ -31,32 +31,32 @@ interface SectionRow {
  */
 export default function TopicsIndexPage() {
   const sectionsQuery = useQuery<SectionRow[]>({
-    queryKey: ["topics", "index"],
     queryFn: async () => {
       const rows = await Promise.all(
         SECTIONS.map(async (s) => {
           const params = new URLSearchParams({
             kind: "brand",
+            limit: "1",
+            page: "1",
             section: s.id,
             sort: "latest",
-            page: "1",
-            limit: "1",
           });
           const res = await fetch(`/api/stories?${params}`);
           if (!res.ok) {
-            return { id: s.id, name: s.name, count: 0 };
+            return { count: 0, id: s.id, name: s.name };
           }
           const data = (await res.json()) as ListingResponse;
           return {
-            id: s.id,
-            name: s.name,
             count: data.total,
             cover: data.items[0],
+            id: s.id,
+            name: s.name,
           };
         })
       );
       return rows;
     },
+    queryKey: ["topics", "index"],
   });
 
   if (sectionsQuery.isLoading) {

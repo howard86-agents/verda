@@ -118,8 +118,8 @@ function RuleRow({ canEdit, onSave, rule, saving }: RuleRowProps) {
         onClick={() =>
           onSave({
             ...rule,
-            name: trimmedName,
             jp: jp.trim(),
+            name: trimmedName,
             threshold: Math.max(0, Math.floor(threshold)),
           })
         }
@@ -201,13 +201,13 @@ export default function GrowthRulesPage() {
   const canEdit = can("manage_rules", role);
 
   const { data, isLoading } = useQuery<GrowthSettingsDTO>({
-    queryKey: ["cms-growth-rules"],
     queryFn: async () => {
       const res = await fetch("/api/cms/rules/growth", {
         headers: { "x-cms-role": role },
       });
       return res.json();
     },
+    queryKey: ["cms-growth-rules"],
   });
 
   const [savingLevel, setSavingLevel] = useState<number | null>(null);
@@ -217,16 +217,16 @@ export default function GrowthRulesPage() {
   const updateRule = useMutation({
     mutationFn: async (next: GrowthRuleDTO) => {
       const res = await fetch(`/api/cms/rules/growth/${next.level}`, {
-        method: "PUT",
+        body: JSON.stringify({
+          jp: next.jp,
+          name: next.name,
+          threshold: next.threshold,
+        }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({
-          name: next.name,
-          jp: next.jp,
-          threshold: next.threshold,
-        }),
+        method: "PUT",
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as {
@@ -236,6 +236,7 @@ export default function GrowthRulesPage() {
       }
       return (await res.json()) as GrowthRuleDTO;
     },
+    onError: (e: Error) => setErrorMessage(e.message),
     onMutate: (next) => {
       setSavingLevel(next.level);
       setErrorMessage(null);
@@ -245,18 +246,17 @@ export default function GrowthRulesPage() {
       qc.invalidateQueries({ queryKey: ["cms-growth-rules"] });
       qc.invalidateQueries({ queryKey: ["growth-rules"] });
     },
-    onError: (e: Error) => setErrorMessage(e.message),
   });
 
   const updateCap = useMutation({
     mutationFn: async (maxItemsPerMember: number) => {
       const res = await fetch("/api/cms/rules/growth/config", {
-        method: "PUT",
+        body: JSON.stringify({ maxItemsPerMember }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({ maxItemsPerMember }),
+        method: "PUT",
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as {
@@ -266,6 +266,7 @@ export default function GrowthRulesPage() {
       }
       return (await res.json()) as GrowthConfigDTO;
     },
+    onError: (e: Error) => setErrorMessage(e.message),
     onMutate: () => {
       setSavingConfig(true);
       setErrorMessage(null);
@@ -274,7 +275,6 @@ export default function GrowthRulesPage() {
       setSavingConfig(false);
       qc.invalidateQueries({ queryKey: ["cms-growth-rules"] });
     },
-    onError: (e: Error) => setErrorMessage(e.message),
   });
 
   const rules = data?.rules ?? [];

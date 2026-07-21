@@ -33,18 +33,18 @@ export async function POST(request: Request): Promise<Response> {
 
   const title = draft.title.trim();
   const data: Prisma.ArticleCreateInput = {
-    slug: `${slugForTitle(title)}-${Date.now().toString(36)}`,
-    kind: "submission",
+    author: session.user.name ?? "",
+    bodyJson: draft.bodyJson,
     cat: "",
+    img: draft.coverUrl || "linear-gradient(135deg, #e9c4d0, #9a4a68)",
+    jp: "",
+    kind: "submission",
+    slug: `${slugForTitle(title)}-${Date.now().toString(36)}`,
+    status: "pending",
+    submittedBy: userId,
+    sum: "",
     tag: "reader",
     title,
-    jp: "",
-    sum: "",
-    img: draft.coverUrl || "linear-gradient(135deg, #e9c4d0, #9a4a68)",
-    author: session.user.name ?? "",
-    status: "pending",
-    bodyJson: draft.bodyJson,
-    submittedBy: userId,
   };
 
   const article = await prisma.article.create({ data });

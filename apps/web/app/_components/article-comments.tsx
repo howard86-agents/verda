@@ -25,7 +25,6 @@ export function ArticleComments({ articleId }: { articleId: string }) {
   const queryKey = ["comments", articleId];
 
   const commentsQuery = useQuery<ListResponse>({
-    queryKey,
     queryFn: async () => {
       const res = await fetch(
         `/api/articles/${encodeURIComponent(articleId)}/comments`
@@ -35,6 +34,7 @@ export function ArticleComments({ articleId }: { articleId: string }) {
       }
       return (await res.json()) as ListResponse;
     },
+    queryKey,
   });
 
   const post = useMutation({
@@ -45,13 +45,13 @@ export function ArticleComments({ articleId }: { articleId: string }) {
       const res = await fetch(
         `/api/articles/${encodeURIComponent(articleId)}/comments`,
         {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             memberId: member.id,
             memberName: member.name,
             text,
           }),
+          headers: { "Content-Type": "application/json" },
+          method: "POST",
         }
       );
       if (!res.ok) {
@@ -60,13 +60,13 @@ export function ArticleComments({ articleId }: { articleId: string }) {
       }
       return (await res.json()) as Comment;
     },
+    onError: (e: Error) => {
+      setError(e.message);
+    },
     onSuccess: () => {
       setDraft("");
       setError(null);
       queryClient.invalidateQueries({ queryKey });
-    },
-    onError: (e: Error) => {
-      setError(e.message);
     },
   });
 
@@ -272,7 +272,7 @@ function formatRelative(iso: string): string {
     return `${Math.floor(diff / day)}d ago`;
   }
   return new Date(iso).toLocaleDateString([], {
-    month: "short",
     day: "numeric",
+    month: "short",
   });
 }

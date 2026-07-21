@@ -32,36 +32,14 @@ declare module "next-auth" {
 }
 
 const DEMO_USERS = SEEDED_READER_MEMBERS.map((member) => ({
-  id: member.id,
   email: member.email,
-  name: member.name,
+  id: member.id,
   image: null,
+  name: member.name,
   role: "reader" as const,
 }));
 
 const result: NextAuthResult = NextAuth({
-  session: { strategy: "jwt" },
-  trustHost: true,
-  providers: [
-    Credentials({
-      id: "credentials",
-      name: "Verda demo sign-in",
-      credentials: {
-        email: { label: "Email", type: "email" },
-      },
-      authorize(credentials) {
-        const raw = credentials?.email;
-        if (typeof raw !== "string") {
-          return null;
-        }
-        const email = raw.trim().toLowerCase();
-        if (!email) {
-          return null;
-        }
-        return DEMO_USERS.find((user) => user.email === email) ?? null;
-      },
-    }),
-  ],
   callbacks: {
     jwt({ token, user }) {
       if (user) {
@@ -80,6 +58,28 @@ const result: NextAuthResult = NextAuth({
       return session;
     },
   },
+  providers: [
+    Credentials({
+      authorize(credentials) {
+        const raw = credentials?.email;
+        if (typeof raw !== "string") {
+          return null;
+        }
+        const email = raw.trim().toLowerCase();
+        if (!email) {
+          return null;
+        }
+        return DEMO_USERS.find((user) => user.email === email) ?? null;
+      },
+      credentials: {
+        email: { label: "Email", type: "email" },
+      },
+      id: "credentials",
+      name: "Verda demo sign-in",
+    }),
+  ],
+  session: { strategy: "jwt" },
+  trustHost: true,
 });
 
 export const handlers: NextAuthResult["handlers"] = result.handlers;

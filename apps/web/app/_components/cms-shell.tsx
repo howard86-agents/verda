@@ -10,16 +10,16 @@ import { adminIdFor, useCmsAuth } from "@/lib/cms-auth";
 import { IconSearch } from "./glyphs";
 
 const NAV = [
-  { id: "dashboard", en: "Dashboard", jp: "ダッシュ", href: null },
-  { id: "articles", en: "Articles", jp: "記事", href: "/cms/articles" },
-  { id: "comments", en: "Comments", jp: "コメ", href: "/cms/comments" },
-  { id: "social", en: "Submissions", jp: "投稿", href: "/cms/submissions" },
-  { id: "media", en: "Media", jp: "メディア", href: "/cms/media" },
-  { id: "members", en: "Members", jp: "会員", href: "/cms/members" },
-  { id: "rules", en: "Gamification", jp: "報酬", href: "/cms/rules" },
-  { id: "redeem", en: "Redemption", jp: "引換", href: null },
-  { id: "analytics", en: "Analytics", jp: "解析", href: null },
-  { id: "settings", en: "Settings", jp: "設定", href: "/cms/taxonomy" },
+  { en: "Dashboard", href: null, id: "dashboard", jp: "ダッシュ" },
+  { en: "Articles", href: "/cms/articles", id: "articles", jp: "記事" },
+  { en: "Comments", href: "/cms/comments", id: "comments", jp: "コメ" },
+  { en: "Submissions", href: "/cms/submissions", id: "social", jp: "投稿" },
+  { en: "Media", href: "/cms/media", id: "media", jp: "メディア" },
+  { en: "Members", href: "/cms/members", id: "members", jp: "会員" },
+  { en: "Gamification", href: "/cms/rules", id: "rules", jp: "報酬" },
+  { en: "Redemption", href: null, id: "redeem", jp: "引換" },
+  { en: "Analytics", href: null, id: "analytics", jp: "解析" },
+  { en: "Settings", href: "/cms/taxonomy", id: "settings", jp: "設定" },
 ] as const;
 
 type NavId = (typeof NAV)[number]["id"];

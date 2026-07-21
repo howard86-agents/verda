@@ -34,7 +34,7 @@ describe.skipIf(skip)("Achievement badges (issue #138)", () => {
 
     // Simulate a read_complete
     await prisma.behaviorLog.create({
-      data: { userId: TEST_USER, action: "read_complete", articleId: "art-1" },
+      data: { action: "read_complete", articleId: "art-1", userId: TEST_USER },
     });
 
     const { evaluateBadges } = await import("./evaluate");
@@ -43,7 +43,7 @@ describe.skipIf(skip)("Achievement badges (issue #138)", () => {
 
     // Verify persisted
     const badge = await prisma.memberBadge.findUnique({
-      where: { userId_badgeId: { userId: TEST_USER, badgeId: "first_read" } },
+      where: { userId_badgeId: { badgeId: "first_read", userId: TEST_USER } },
     });
     expect(badge).not.toBeNull();
   });
@@ -59,7 +59,7 @@ describe.skipIf(skip)("Achievement badges (issue #138)", () => {
     let duplicateError = false;
     try {
       await prisma.memberBadge.create({
-        data: { userId: TEST_USER, badgeId: "first_read" },
+        data: { badgeId: "first_read", userId: TEST_USER },
       });
     } catch (error: unknown) {
       if (
@@ -76,12 +76,12 @@ describe.skipIf(skip)("Achievement badges (issue #138)", () => {
 
   test("commenter badge granted after posting a comment", async () => {
     await prisma.memberBadge.deleteMany({
-      where: { userId: TEST_USER, badgeId: "commenter" },
+      where: { badgeId: "commenter", userId: TEST_USER },
     });
     await prisma.comment.deleteMany({ where: { userId: TEST_USER } });
 
     await prisma.comment.create({
-      data: { userId: TEST_USER, articleId: "art-1", body: "Nice!" },
+      data: { articleId: "art-1", body: "Nice!", userId: TEST_USER },
     });
 
     const { evaluateBadges } = await import("./evaluate");
@@ -91,19 +91,19 @@ describe.skipIf(skip)("Achievement badges (issue #138)", () => {
 
   test("reader_10 requires 10 distinct reads", async () => {
     await prisma.memberBadge.deleteMany({
-      where: { userId: TEST_USER, badgeId: "reader_10" },
+      where: { badgeId: "reader_10", userId: TEST_USER },
     });
     await prisma.behaviorLog.deleteMany({
-      where: { userId: TEST_USER, action: "read_complete" },
+      where: { action: "read_complete", userId: TEST_USER },
     });
 
     // Create 9 reads — should not earn reader_10
     for (let i = 1; i <= 9; i++) {
       await prisma.behaviorLog.create({
         data: {
-          userId: TEST_USER,
           action: "read_complete",
           articleId: `art-${i}`,
+          userId: TEST_USER,
         },
       });
     }
@@ -115,9 +115,9 @@ describe.skipIf(skip)("Achievement badges (issue #138)", () => {
     // 10th read triggers it
     await prisma.behaviorLog.create({
       data: {
-        userId: TEST_USER,
         action: "read_complete",
         articleId: "art-10",
+        userId: TEST_USER,
       },
     });
 
@@ -127,13 +127,13 @@ describe.skipIf(skip)("Achievement badges (issue #138)", () => {
 
   test("first_bloom requires growth item at level 3", async () => {
     await prisma.memberBadge.deleteMany({
-      where: { userId: TEST_USER, badgeId: "first_bloom" },
+      where: { badgeId: "first_bloom", userId: TEST_USER },
     });
     await prisma.growthItem.deleteMany({ where: { userId: TEST_USER } });
 
     // Level 2 — not enough
     await prisma.growthItem.create({
-      data: { userId: TEST_USER, nutrients: 50, level: 2, sequence: 1 },
+      data: { level: 2, nutrients: 50, sequence: 1, userId: TEST_USER },
     });
 
     const { evaluateBadges } = await import("./evaluate");
@@ -142,8 +142,8 @@ describe.skipIf(skip)("Achievement badges (issue #138)", () => {
 
     // Level 3 — triggers
     await prisma.growthItem.updateMany({
-      where: { userId: TEST_USER },
       data: { level: 3, nutrients: 150 },
+      where: { userId: TEST_USER },
     });
 
     awarded = await evaluateBadges(TEST_USER);

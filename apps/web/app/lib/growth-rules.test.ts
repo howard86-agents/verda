@@ -19,19 +19,19 @@ describe("dynamic growth thresholds (issue #30)", () => {
     await db.open();
     await db.rewardRules.bulkPut([
       {
-        id: "rr_read",
         action: "read_complete",
-        points: 10,
         enabled: true,
+        id: "rr_read",
         limitType: "per-article",
+        points: 10,
       },
     ]);
     // Default seed-like rules
     await db.growthRules.bulkPut([
-      { level: 1, name: "Seed", jp: "種", threshold: 0 },
-      { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
-      { level: 3, name: "Bloom", jp: "花", threshold: 150 },
-      { level: 4, name: "Fully grown", jp: "結実", threshold: 300 },
+      { jp: "種", level: 1, name: "Seed", threshold: 0 },
+      { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
+      { jp: "花", level: 3, name: "Bloom", threshold: 150 },
+      { jp: "結実", level: 4, name: "Fully grown", threshold: 300 },
     ]);
   });
 
@@ -58,8 +58,8 @@ describe("dynamic growth thresholds (issue #30)", () => {
     }
     await db.growthRules.put({
       ...lvl2,
-      name: "Seedling",
       jp: "若芽",
+      name: "Seedling",
     });
     const updated = await db.growthRules.get(2);
     expect(updated?.name).toBe("Seedling");

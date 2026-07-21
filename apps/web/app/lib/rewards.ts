@@ -66,8 +66,8 @@ export async function applyGrowthAllocationPlan(
   for (const step of plan.steps) {
     if (step.type === "update") {
       const patch: Record<string, unknown> = {
-        nutrients: step.nutrients,
         level: step.level,
+        nutrients: step.nutrients,
       };
       if (step.completedAt) {
         patch.completedAt = step.completedAt;
@@ -75,11 +75,11 @@ export async function applyGrowthAllocationPlan(
       await db.growthItems.update(step.id, patch);
     } else {
       await db.growthItems.add({
+        createdAt: step.createdAt,
+        level: step.level,
         memberId,
         nutrients: step.nutrients,
-        level: step.level,
         sequence: step.sequence,
-        createdAt: step.createdAt,
         ...(step.completedAt ? { completedAt: step.completedAt } : {}),
       });
     }
@@ -184,19 +184,19 @@ export async function awardPoints(
 
   // Write behaviorLog
   await db.behaviorLogs.add({
-    memberId,
     action,
     articleId,
     createdAt: new Date().toISOString(),
+    memberId,
   });
 
   // Write pointLedger
   await db.pointLedger.add({
-    memberId,
     amount: rule.points,
     balanceAfter: newBalance,
-    reason: `${action}: ${articleId ?? "n/a"}`,
     createdAt: new Date().toISOString(),
+    memberId,
+    reason: `${action}: ${articleId ?? "n/a"}`,
   });
 
   // Allocate the awarded delta into the multi-collectible growth model
@@ -210,5 +210,5 @@ export async function awardPoints(
   const growthRules = await db.growthRules.toArray();
   const newLevel = levelFor(newBalance, growthRules);
 
-  return { points: rule.points, balance: newBalance, level: newLevel };
+  return { balance: newBalance, level: newLevel, points: rule.points };
 }

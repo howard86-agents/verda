@@ -40,7 +40,6 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const where: Prisma.ArticleWhereInput = {
-    status: "published",
     OR: [
       { title: { contains: q, mode: "insensitive" } },
       { sum: { contains: q, mode: "insensitive" } },
@@ -48,22 +47,23 @@ export async function GET(request: Request): Promise<Response> {
       { section: { contains: q, mode: "insensitive" } },
       { bodyJson: { contains: q, mode: "insensitive" } },
     ],
+    status: "published",
   };
 
   const candidates = await prisma.article.findMany({
-    where,
     select: {
+      bodyJson: true,
+      cat: true,
+      date: true,
       id: true,
+      kind: true,
+      section: true,
       slug: true,
-      title: true,
       sum: true,
       tag: true,
-      kind: true,
-      cat: true,
-      section: true,
-      date: true,
-      bodyJson: true,
+      title: true,
     },
+    where,
   });
 
   const sections = await prisma.section.findMany();
@@ -163,17 +163,17 @@ function scoreOne(
   }
 
   return {
+    cat: row.cat,
+    date: row.date,
     id: row.id,
+    kind: row.kind,
+    matchedFields,
+    score,
+    section: row.section,
     slug: row.slug,
-    title: row.title,
     sum: row.sum,
     tag: row.tag,
-    kind: row.kind,
-    cat: row.cat,
-    section: row.section,
-    date: row.date,
-    score,
-    matchedFields,
+    title: row.title,
   };
 }
 

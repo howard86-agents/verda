@@ -12,15 +12,15 @@ const NOT_FOUND = /not found/;
 
 async function seedMember() {
   await db.members.put({
-    id: MEMBER_ID,
-    name: "Test Member",
     email: "test@example.com",
+    id: MEMBER_ID,
     joined: "Joined Jan 2026",
+    name: "Test Member",
   });
   await db.growthRules.bulkPut([
-    { level: 1, name: "Seed", jp: "種", threshold: 0 },
-    { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
-    { level: 3, name: "Bloom", jp: "花", threshold: 150 },
+    { jp: "種", level: 1, name: "Seed", threshold: 0 },
+    { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
+    { jp: "花", level: 3, name: "Bloom", threshold: 150 },
   ]);
 }
 
@@ -40,18 +40,18 @@ describe("currentBalance()", () => {
 
   test("returns the latest balanceAfter from the ledger", async () => {
     await db.pointLedger.add({
-      memberId: MEMBER_ID,
       amount: 10,
       balanceAfter: 10,
-      reason: "read",
       createdAt: "2026-05-01T00:00:00Z",
+      memberId: MEMBER_ID,
+      reason: "read",
     });
     await db.pointLedger.add({
-      memberId: MEMBER_ID,
       amount: 5,
       balanceAfter: 15,
-      reason: "check_in",
       createdAt: "2026-05-02T00:00:00Z",
+      memberId: MEMBER_ID,
+      reason: "check_in",
     });
     expect(await currentBalance(MEMBER_ID)).toBe(15);
   });
@@ -69,9 +69,9 @@ describe("adjustPoints()", () => {
 
   test("adds points and writes paired ledger + audit rows", async () => {
     const result = await adjustPoints({
-      memberId: MEMBER_ID,
       adminId: ADMIN_ID,
       amount: 25,
+      memberId: MEMBER_ID,
       reason: "CS goodwill",
     });
 
@@ -82,9 +82,9 @@ describe("adjustPoints()", () => {
     const ledger = await db.pointLedger.toArray();
     expect(ledger).toHaveLength(1);
     expect(ledger[0]).toMatchObject({
-      memberId: MEMBER_ID,
       amount: 25,
       balanceAfter: 25,
+      memberId: MEMBER_ID,
       reason: "CS goodwill",
     });
 
@@ -92,27 +92,27 @@ describe("adjustPoints()", () => {
     expect(audit).toHaveLength(1);
     expect(audit[0]).toMatchObject({
       action: "point_adjust",
-      memberId: MEMBER_ID,
       adminId: ADMIN_ID,
       amount: 25,
-      balanceBefore: 0,
       balanceAfter: 25,
+      balanceBefore: 0,
+      memberId: MEMBER_ID,
       reason: "CS goodwill",
     });
   });
 
   test("supports negative amounts (deduction) without shrinking growth", async () => {
     await adjustPoints({
-      memberId: MEMBER_ID,
       adminId: ADMIN_ID,
       amount: 60,
+      memberId: MEMBER_ID,
       reason: "Initial credit",
     });
 
     const result = await adjustPoints({
-      memberId: MEMBER_ID,
       adminId: ADMIN_ID,
       amount: -20,
+      memberId: MEMBER_ID,
       reason: "Reversal",
     });
 
@@ -124,8 +124,8 @@ describe("adjustPoints()", () => {
     expect(audit).toHaveLength(2);
     expect(audit[1]).toMatchObject({
       amount: -20,
-      balanceBefore: 60,
       balanceAfter: 40,
+      balanceBefore: 60,
       reason: "Reversal",
     });
 
@@ -141,9 +141,9 @@ describe("adjustPoints()", () => {
 
   test("crossing a threshold updates the active growth item level", async () => {
     const result = await adjustPoints({
-      memberId: MEMBER_ID,
       adminId: ADMIN_ID,
       amount: 75,
+      memberId: MEMBER_ID,
       reason: "Goodwill bonus",
     });
     expect(result.level).toBe(2);
@@ -159,9 +159,9 @@ describe("adjustPoints()", () => {
   test("zero-amount adjustments are rejected (growth untouched)", async () => {
     await expect(
       adjustPoints({
-        memberId: MEMBER_ID,
         adminId: ADMIN_ID,
         amount: 0,
+        memberId: MEMBER_ID,
         reason: "noop",
       })
     ).rejects.toThrow(NON_ZERO);
@@ -171,9 +171,9 @@ describe("adjustPoints()", () => {
   test("rejects empty reason", async () => {
     await expect(
       adjustPoints({
-        memberId: MEMBER_ID,
         adminId: ADMIN_ID,
         amount: 10,
+        memberId: MEMBER_ID,
         reason: "   ",
       })
     ).rejects.toThrow(REASON_REQUIRED);
@@ -185,18 +185,18 @@ describe("adjustPoints()", () => {
   test("rejects zero or non-finite amount", async () => {
     await expect(
       adjustPoints({
-        memberId: MEMBER_ID,
         adminId: ADMIN_ID,
         amount: 0,
+        memberId: MEMBER_ID,
         reason: "noop",
       })
     ).rejects.toThrow(NON_ZERO);
 
     await expect(
       adjustPoints({
-        memberId: MEMBER_ID,
         adminId: ADMIN_ID,
         amount: Number.NaN,
+        memberId: MEMBER_ID,
         reason: "bad",
       })
     ).rejects.toThrow(NON_ZERO);
@@ -218,8 +218,8 @@ describe("softDeleteMember()", () => {
     expect(before?.deletedAt).toBeUndefined();
 
     const { deletedAt } = await softDeleteMember({
-      memberId: MEMBER_ID,
       adminId: ADMIN_ID,
+      memberId: MEMBER_ID,
       reason: "GDPR request #145",
     });
 
@@ -243,8 +243,8 @@ describe("softDeleteMember()", () => {
   test("rejects empty reason", async () => {
     await expect(
       softDeleteMember({
-        memberId: MEMBER_ID,
         adminId: ADMIN_ID,
+        memberId: MEMBER_ID,
         reason: "",
       })
     ).rejects.toThrow(REASON_REQUIRED);
@@ -253,8 +253,8 @@ describe("softDeleteMember()", () => {
   test("rejects unknown member", async () => {
     await expect(
       softDeleteMember({
-        memberId: "m_does_not_exist",
         adminId: ADMIN_ID,
+        memberId: "m_does_not_exist",
         reason: "ghost",
       })
     ).rejects.toThrow(NOT_FOUND);

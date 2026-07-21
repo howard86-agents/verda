@@ -10,9 +10,9 @@ import { db } from "./db";
 import { awardPoints } from "./rewards";
 
 const RULES = [
-  { level: 1, name: "Seed", jp: "種", threshold: 0 },
-  { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
-  { level: 3, name: "Bloom", jp: "花", threshold: 150 },
+  { jp: "種", level: 1, name: "Seed", threshold: 0 },
+  { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
+  { jp: "花", level: 3, name: "Bloom", threshold: 150 },
 ];
 
 async function setupCommunityRewards(): Promise<void> {

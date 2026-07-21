@@ -50,12 +50,12 @@ export async function postComment(args: {
     throw new Error("Comment text cannot be empty");
   }
   const comment: Comment = {
-    id: nextCommentId(),
     articleId: args.articleId,
+    createdAt: new Date().toISOString(),
+    id: nextCommentId(),
     memberId: args.memberId,
     memberName: args.memberName.trim() || "Anonymous",
     text: text.slice(0, MAX_TEXT_LEN),
-    createdAt: new Date().toISOString(),
   };
   await db.comments.put(comment);
   return comment;

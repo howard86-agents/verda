@@ -44,13 +44,12 @@ export default function StoriesPage() {
   const [page, setPage] = useState(1);
 
   const { data, isLoading, isError } = useQuery<StoriesResponse>({
-    queryKey: ["stories", "brand", cat, tag, sort, page],
     queryFn: async () => {
       const params = new URLSearchParams({
         kind: "brand",
-        sort,
-        page: String(page),
         limit: String(PAGE_SIZE),
+        page: String(page),
+        sort,
       });
       if (cat !== "All") {
         params.set("cat", cat);
@@ -64,6 +63,7 @@ export default function StoriesPage() {
       }
       return res.json();
     },
+    queryKey: ["stories", "brand", cat, tag, sort, page],
   });
 
   if (isLoading) {

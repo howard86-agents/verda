@@ -16,10 +16,10 @@ import { useToggleSave } from "@/lib/use-collection";
 type TabId = "saved" | "read" | "items" | "activity";
 
 const TABS: { id: TabId; n: string; jp: string }[] = [
-  { id: "saved", n: "Saved", jp: "保存" },
-  { id: "read", n: "Read", jp: "読了" },
-  { id: "items", n: "Items earned", jp: "獲得" },
-  { id: "activity", n: "Activity", jp: "記録" },
+  { id: "saved", jp: "保存", n: "Saved" },
+  { id: "read", jp: "読了", n: "Read" },
+  { id: "items", jp: "獲得", n: "Items earned" },
+  { id: "activity", jp: "記録", n: "Activity" },
 ];
 
 const HEATMAP_ROWS = 8;
@@ -86,7 +86,6 @@ export default function Page() {
   const memberId = member?.id ?? "";
 
   const { data, isLoading } = useQuery({
-    queryKey: ["collection", memberId],
     enabled: !!member,
     queryFn: async () => {
       const res = await fetch(
@@ -94,10 +93,10 @@ export default function Page() {
       );
       return res.json() as Promise<{ articles: Article[] }>;
     },
+    queryKey: ["collection", memberId],
   });
 
   const { data: growth } = useQuery({
-    queryKey: ["growth", memberId],
     enabled: !!member,
     queryFn: async () => {
       const item = await db.growthItems
@@ -106,10 +105,10 @@ export default function Page() {
         .first();
       return item ?? { level: 1, nutrients: 0 };
     },
+    queryKey: ["growth", memberId],
   });
 
   const { data: readArticles } = useQuery({
-    queryKey: ["readArticles", memberId],
     enabled: !!member,
     queryFn: async () => {
       const logs = await db.behaviorLogs
@@ -123,6 +122,7 @@ export default function Page() {
       }
       return db.articles.where("id").anyOf(ids).toArray();
     },
+    queryKey: ["readArticles", memberId],
   });
 
   const saved = data?.articles ?? [];
@@ -130,25 +130,25 @@ export default function Page() {
   const level = growth?.level ?? 1;
 
   const STATS = [
-    { n: String(readArticles?.length ?? 0), en: "Read", jp: "読了" },
+    { en: "Read", jp: "読了", n: String(readArticles?.length ?? 0) },
     {
-      n: String(saved.length),
+      divider: true,
       en: "Saved",
       jp: "保存",
-      divider: true,
+      n: String(saved.length),
     },
     {
-      n: String(nutrients),
+      accent: true,
+      divider: true,
       en: "Nutrients",
       jp: "滋養",
-      divider: true,
-      accent: true,
+      n: String(nutrients),
     },
     {
-      n: String(level).padStart(2, "0"),
+      divider: true,
       en: "Level",
       jp: "Sprout · 芽",
-      divider: true,
+      n: String(level).padStart(2, "0"),
     },
   ];
 

@@ -26,7 +26,7 @@ interface ArticleBodyProps {
  * A minimal Tiptap doc — used as a safe fallback when the input is empty or
  * malformed so the read-only renderer always mounts cleanly.
  */
-export const EMPTY_DOC = { type: "doc", content: [] };
+export const EMPTY_DOC = { content: [], type: "doc" };
 
 /**
  * Parse a serialised Tiptap doc, falling back to an empty doc on bad input so
@@ -47,6 +47,7 @@ export function ArticleBody({ bodyJson, className = "" }: ArticleBodyProps) {
   const content = useMemo(() => parseBodyJson(bodyJson), [bodyJson]);
 
   const editor = useEditor({
+    content: "",
     editable: false,
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
@@ -54,7 +55,6 @@ export function ArticleBody({ bodyJson, className = "" }: ArticleBodyProps) {
       Image,
       Youtube.configure({ controls: true }),
     ],
-    content: "",
     immediatelyRender: false,
   });
 

@@ -103,41 +103,41 @@ test("the profile renders the earned community-badge shelf (issue #105)", async 
     // Comment as Hana on s01 — fires the comment-post handler which
     // calls evaluateBadges and awards `commenter`.
     await fetch("/api/articles/s01/comments", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         memberId: "m_5102",
         memberName: "Hana Watanabe",
         text: "Profile-shelf e2e marker comment.",
       }),
+      headers: { "Content-Type": "application/json" },
+      method: "POST",
     });
     // Create a pending submission for Hana, then approve it as admin
     // — fires evaluateBadges and awards `first_submission`.
     const created = await fetch("/api/readers/submissions", {
-      method: "POST",
+      body: JSON.stringify({
+        bodyJson: JSON.stringify({
+          content: [
+            {
+              content: [{ text: "marker body", type: "text" }],
+              type: "paragraph",
+            },
+          ],
+          type: "doc",
+        }),
+        memberId: "m_5102",
+        title: "Profile shelf e2e marker submission",
+      }),
       headers: {
         "Content-Type": "application/json",
         "x-cms-role": "admin",
       },
-      body: JSON.stringify({
-        memberId: "m_5102",
-        title: "Profile shelf e2e marker submission",
-        bodyJson: JSON.stringify({
-          type: "doc",
-          content: [
-            {
-              type: "paragraph",
-              content: [{ type: "text", text: "marker body" }],
-            },
-          ],
-        }),
-      }),
+      method: "POST",
     });
     if (created.ok) {
       const article = (await created.json()) as { id: string };
       await fetch(`/api/cms/submissions/${article.id}/approve`, {
-        method: "POST",
         headers: { "x-cms-role": "admin" },
+        method: "POST",
       });
     }
   });

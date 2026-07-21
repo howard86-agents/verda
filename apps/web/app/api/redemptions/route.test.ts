@@ -30,13 +30,13 @@ async function resetTestUser(userId: string) {
   await prisma.redemption.deleteMany({ where: { userId } });
   await prisma.growthItem.deleteMany({ where: { userId } });
   await prisma.user.upsert({
-    where: { id: userId },
-    update: { email: `${userId}@example.test`, name: "Redemption Test" },
     create: {
-      id: userId,
       email: `${userId}@example.test`,
+      id: userId,
       name: "Redemption Test",
     },
+    update: { email: `${userId}@example.test`, name: "Redemption Test" },
+    where: { id: userId },
   });
 }
 
@@ -55,20 +55,20 @@ describe.skipIf(skip)("POST /api/redemptions (issue #132)", () => {
     await resetTestUser(TEST_USER_ID);
     const item = await prisma.growthItem.create({
       data: {
-        userId: TEST_USER_ID,
-        nutrients: 300,
-        level: 4,
-        sequence: 1,
         completedAt: new Date("2026-05-22T00:00:00.000Z"),
+        level: 4,
+        nutrients: 300,
+        sequence: 1,
+        userId: TEST_USER_ID,
       },
     });
 
     const { POST } = await import("./route");
     const res = await POST(
       new Request("http://localhost/api/redemptions", {
-        method: "POST",
+        body: JSON.stringify({ growthItemId: item.id, memberId: TEST_USER_ID }),
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ memberId: TEST_USER_ID, growthItemId: item.id }),
+        method: "POST",
       })
     );
 
@@ -97,29 +97,29 @@ describe.skipIf(skip)("POST /api/redemptions (issue #132)", () => {
     await resetTestUser(TEST_USER_ID);
     const item = await prisma.growthItem.create({
       data: {
-        userId: TEST_USER_ID,
-        nutrients: 300,
-        level: 4,
-        sequence: 2,
         completedAt: new Date("2026-05-22T00:00:00.000Z"),
+        level: 4,
+        nutrients: 300,
+        sequence: 2,
+        userId: TEST_USER_ID,
       },
     });
 
     const { POST } = await import("./route");
     const first = await POST(
       new Request("http://localhost/api/redemptions", {
-        method: "POST",
+        body: JSON.stringify({ growthItemId: item.id, memberId: TEST_USER_ID }),
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ memberId: TEST_USER_ID, growthItemId: item.id }),
+        method: "POST",
       })
     );
     expect(first.status).toBe(200);
 
     const second = await POST(
       new Request("http://localhost/api/redemptions", {
-        method: "POST",
+        body: JSON.stringify({ growthItemId: item.id, memberId: TEST_USER_ID }),
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ memberId: TEST_USER_ID, growthItemId: item.id }),
+        method: "POST",
       })
     );
     expect(second.status).toBe(409);

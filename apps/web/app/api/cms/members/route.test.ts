@@ -46,10 +46,8 @@ async function resetTestMember(): Promise<void> {
   await prisma.user.deleteMany({ where: { id: TEST_MEMBER_ID } });
   await prisma.user.create({
     data: {
-      id: TEST_MEMBER_ID,
       email: "cms-member-route-test@example.com",
-      name: "CMS Member Route Test",
-      role: "reader",
+      id: TEST_MEMBER_ID,
       memberProfile: {
         create: {
           displayName: "CMS Member Route Test",
@@ -57,6 +55,8 @@ async function resetTestMember(): Promise<void> {
           joined: "Joined May 2026",
         },
       },
+      name: "CMS Member Route Test",
+      role: "reader",
     },
   });
 }
@@ -80,9 +80,9 @@ describe.skipIf(skip)("CMS members admin routes (issue #134)", () => {
       new Request(
         `http://localhost/api/cms/members/${TEST_MEMBER_ID}/point-adjust`,
         {
-          method: "POST",
-          headers: cmsHeaders("editor"),
           body: JSON.stringify({ amount: 7, reason: "editor denied" }),
+          headers: cmsHeaders("editor"),
+          method: "POST",
         }
       ),
       { params: Promise.resolve({ id: TEST_MEMBER_ID }) }
@@ -93,9 +93,9 @@ describe.skipIf(skip)("CMS members admin routes (issue #134)", () => {
       new Request(
         `http://localhost/api/cms/members/${TEST_MEMBER_ID}/point-adjust`,
         {
-          method: "POST",
-          headers: cmsHeaders("customer-service"),
           body: JSON.stringify({ amount: 7, reason: "service recovery" }),
+          headers: cmsHeaders("customer-service"),
+          method: "POST",
         }
       ),
       { params: Promise.resolve({ id: TEST_MEMBER_ID }) }
@@ -120,13 +120,13 @@ describe.skipIf(skip)("CMS members admin routes (issue #134)", () => {
     expect(ledger).toHaveLength(1);
     expect(audit).toHaveLength(1);
     expect(growth).toHaveLength(1);
-    expect(growth[0]).toMatchObject({ nutrients: 7, level: 1 });
+    expect(growth[0]).toMatchObject({ level: 1, nutrients: 7 });
     expect(audit[0]).toMatchObject({
       action: "point_adjust",
       adminId: "test_customer-service",
       amount: 7,
-      balanceBefore: 0,
       balanceAfter: 7,
+      balanceBefore: 0,
       reason: "service recovery",
     });
 
@@ -134,9 +134,9 @@ describe.skipIf(skip)("CMS members admin routes (issue #134)", () => {
       new Request(
         `http://localhost/api/cms/members/${TEST_MEMBER_ID}/point-adjust`,
         {
-          method: "POST",
-          headers: cmsHeaders("admin"),
           body: JSON.stringify({ amount: -2, reason: "correction" }),
+          headers: cmsHeaders("admin"),
+          method: "POST",
         }
       ),
       { params: Promise.resolve({ id: TEST_MEMBER_ID }) }
@@ -146,7 +146,7 @@ describe.skipIf(skip)("CMS members admin routes (issue #134)", () => {
       where: { userId: TEST_MEMBER_ID },
     });
     expect(unchangedGrowth).toHaveLength(1);
-    expect(unchangedGrowth[0]).toMatchObject({ nutrients: 7, level: 1 });
+    expect(unchangedGrowth[0]).toMatchObject({ level: 1, nutrients: 7 });
   });
 
   test("soft-delete role matrix filters list unless includeDeleted", async () => {
@@ -158,8 +158,8 @@ describe.skipIf(skip)("CMS members admin routes (issue #134)", () => {
       new Request(
         `http://localhost/api/cms/members/${TEST_MEMBER_ID}?reason=nope`,
         {
-          method: "DELETE",
           headers: cmsHeaders("customer-service"),
+          method: "DELETE",
         }
       ),
       { params: Promise.resolve({ id: TEST_MEMBER_ID }) }
@@ -170,8 +170,8 @@ describe.skipIf(skip)("CMS members admin routes (issue #134)", () => {
       new Request(
         `http://localhost/api/cms/members/${TEST_MEMBER_ID}?reason=requested`,
         {
-          method: "DELETE",
           headers: cmsHeaders("admin"),
+          method: "DELETE",
         }
       ),
       { params: Promise.resolve({ id: TEST_MEMBER_ID }) }
@@ -199,7 +199,7 @@ describe.skipIf(skip)("CMS members admin routes (issue #134)", () => {
     expect(deletedBody.items[0]?.deletedAt).toBeTruthy();
 
     const audit = await prisma.auditLog.findFirst({
-      where: { memberId: TEST_MEMBER_ID, action: "member_delete" },
+      where: { action: "member_delete", memberId: TEST_MEMBER_ID },
     });
     expect(audit).toMatchObject({ adminId: "test_admin", reason: "requested" });
   });
@@ -208,37 +208,37 @@ describe.skipIf(skip)("CMS members admin routes (issue #134)", () => {
     await resetTestMember();
     await prisma.pointLedgerEntry.create({
       data: {
-        userId: TEST_MEMBER_ID,
         amount: 3,
         balanceAfter: 3,
         reason: "seed",
+        userId: TEST_MEMBER_ID,
       },
     });
     await prisma.behaviorLog.create({
-      data: { userId: TEST_MEMBER_ID, action: "daily_check_in" },
+      data: { action: "daily_check_in", userId: TEST_MEMBER_ID },
     });
     await prisma.growthItem.create({
-      data: { userId: TEST_MEMBER_ID, level: 2, nutrients: 42, sequence: 1 },
+      data: { level: 2, nutrients: 42, sequence: 1, userId: TEST_MEMBER_ID },
     });
     const article = await prisma.article.create({
       data: {
         slug: `cms-member-route-test-${Date.now()}`,
-        title: "Collected Test Article",
         status: "published",
+        title: "Collected Test Article",
       },
     });
     await prisma.collection.create({
-      data: { userId: TEST_MEMBER_ID, articleId: article.id },
+      data: { articleId: article.id, userId: TEST_MEMBER_ID },
     });
     await prisma.auditLog.create({
       data: {
-        memberId: TEST_MEMBER_ID,
-        adminId: "test_admin",
         action: "point_adjust",
-        reason: "seed",
+        adminId: "test_admin",
         amount: 3,
-        balanceBefore: 0,
         balanceAfter: 3,
+        balanceBefore: 0,
+        memberId: TEST_MEMBER_ID,
+        reason: "seed",
       },
     });
 

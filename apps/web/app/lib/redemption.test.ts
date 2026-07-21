@@ -6,13 +6,13 @@ const COMPLETED_NOW = "2026-05-22T00:00:00.000Z";
 
 function makeItem(overrides: Partial<GrowthItem> = {}): GrowthItem {
   return {
+    completedAt: COMPLETED_NOW,
+    createdAt: "2026-04-01T00:00:00.000Z",
     id: 1,
+    level: 4,
     memberId: "m_test",
     nutrients: 300,
-    level: 4,
     sequence: 1,
-    createdAt: "2026-04-01T00:00:00.000Z",
-    completedAt: COMPLETED_NOW,
     ...overrides,
   };
 }
@@ -41,11 +41,11 @@ describe("checkEligibility()", () => {
   test("an existing redemption row for the same growthItemId blocks redemption", () => {
     const item = makeItem();
     const prior: Redemption = {
-      id: "red_existing",
-      memberId: "m_test",
+      createdAt: COMPLETED_NOW,
       growthItemId: 1,
       growthItemSequence: 1,
-      createdAt: COMPLETED_NOW,
+      id: "red_existing",
+      memberId: "m_test",
       provider: "mock",
       rewardCode: "VERDA-PLANT-01",
     };
@@ -94,21 +94,21 @@ describe("buildRedemption()", () => {
     const row = buildRedemption({
       id: "red_xyz",
       item,
-      payload,
       now: COMPLETED_NOW,
+      payload,
     });
     expect(row).toEqual({
-      id: "red_xyz",
-      memberId: "m_test",
-      growthItemId: 7,
-      growthItemSequence: 3,
       createdAt: COMPLETED_NOW,
-      provider: "mock",
-      rewardCode: "VERDA-PLANT-03",
       displayName: "Plant 03 reward",
       expiresAt: payload.expiresAt,
       fulfillmentRef: null,
+      growthItemId: 7,
+      growthItemSequence: 3,
+      id: "red_xyz",
+      memberId: "m_test",
       metadata: undefined,
+      provider: "mock",
+      rewardCode: "VERDA-PLANT-03",
     });
   });
 
@@ -116,7 +116,7 @@ describe("buildRedemption()", () => {
     const item = makeItem({ id: undefined });
     const payload = mockRewardFor(item, COMPLETED_NOW);
     expect(() =>
-      buildRedemption({ id: "red_x", item, payload, now: COMPLETED_NOW })
+      buildRedemption({ id: "red_x", item, now: COMPLETED_NOW, payload })
     ).toThrow();
   });
 });

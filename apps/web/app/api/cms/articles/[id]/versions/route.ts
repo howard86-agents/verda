@@ -13,10 +13,10 @@ interface Params {
 
 function serializeVersion(version: ArticleVersion) {
   return {
-    id: version.id,
     articleId: version.articleId,
-    timestamp: version.timestamp.toISOString(),
+    id: version.id,
     snapshot: version.snapshot,
+    timestamp: version.timestamp.toISOString(),
   };
 }
 
@@ -31,8 +31,8 @@ export async function GET(
 
   const { id } = await params;
   const versions = await prisma.articleVersion.findMany({
-    where: { articleId: id },
     orderBy: { timestamp: "desc" },
+    where: { articleId: id },
   });
 
   return NextResponse.json(versions.map(serializeVersion));

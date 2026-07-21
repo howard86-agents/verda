@@ -54,14 +54,14 @@ export async function PUT(
       }
 
       const updated = await tx.category.update({
-        where: { id },
         data: { name: nextName },
+        where: { id },
       });
 
       if (current.name !== updated.name) {
         await tx.article.updateMany({
-          where: { cat: current.name },
           data: { cat: updated.name },
+          where: { cat: current.name },
         });
       }
 

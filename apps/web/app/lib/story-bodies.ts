@@ -49,34 +49,34 @@ export interface StoryBodyDoc {
 }
 
 function p(text: string): TiptapParagraph {
-  return { type: "paragraph", content: [{ type: "text", text }] };
+  return { content: [{ text, type: "text" }], type: "paragraph" };
 }
 
 function h2(text: string): TiptapHeading {
   return {
-    type: "heading",
     attrs: { level: 2 },
-    content: [{ type: "text", text }],
+    content: [{ text, type: "text" }],
+    type: "heading",
   };
 }
 
 function pullQuote(text: string): TiptapBlockquote {
-  return { type: "blockquote", content: [p(text)] };
+  return { content: [p(text)], type: "blockquote" };
 }
 
 function figure(id: string, n: number, title: string): TiptapImage {
   return {
-    type: "image",
     attrs: {
-      src: `/img/stories/${id}.webp`,
       alt: `Figure ${n} — ${title}`,
+      src: `/img/stories/${id}.webp`,
       title: `Figure ${n} — ${title}`,
     },
+    type: "image",
   };
 }
 
 function doc(...nodes: StoryBodyNode[]): StoryBodyDoc {
-  return { type: "doc", content: nodes };
+  return { content: nodes, type: "doc" };
 }
 
 export const STORY_BODIES: Record<string, StoryBodyDoc> = {
@@ -446,6 +446,35 @@ export const STORY_BODIES: Record<string, StoryBodyDoc> = {
       "The third jar is the one that has changed how I shop. I no longer feel the small panic I used to feel when a vegetable was on its second week. The pickle jar is the soft landing. The vegetables get a second life, the meal gets a third dimension, and the fridge — for once — does not produce that quiet, regretful smell of wilted greens. Three jars. One brine. Whatever is about to go soft becomes whatever is about to be eaten."
     )
   ),
+  s20: doc(
+    p(
+      "There is a specific kind of bad day that does not respond to dinner. You have been on calls since nine. You have been on your feet since lunch. You came home and stared at the fridge for a long time without choosing anything. The thought of cooking — really cooking — is impossible. The thought of takeout is, somehow, worse."
+    ),
+    p(
+      "This is the day for okayu. Or jook, or congee, or any of the close cousins it has across Asia. Rice cooked very long, very slow, with much more water than you would normally use, until it dissolves into something between soup and porridge."
+    ),
+    h2("The proportions"),
+    p(
+      "For one bowl, take a small handful of rice — about half a cup of dry rice — rinse it, and put it in a small pot with about five cups of water. Yes, ten times the water. That is the point. A pinch of salt. Bring to a boil, then turn down to a slow simmer. Stir occasionally, mostly to keep the rice from sticking to the bottom of the pot."
+    ),
+    p(
+      "Then walk away. The porridge takes about forty-five minutes to an hour. You do not need to watch it. Set a timer for thirty minutes, return, stir, set another timer. The rice will gradually disappear into the water, becoming a soft, white, almost milky base that smells very faintly of itself."
+    ),
+    p("That is the entire dish. What you put on top is the rest."),
+    h2("What goes on top"),
+    p(
+      "A soft-boiled egg, broken in. A spoon of soy sauce. A pinch of white pepper. A few rings of scallion. A drizzle of sesame oil. If you have leftover roast chicken, shredded over the top. If you have a piece of pickled mustard greens from the third jar in the fridge, finely chopped. If there is a tiny piece of ginger left, grated."
+    ),
+    p(
+      "Pick three toppings. No more. The point of the dish is its softness; too many toppings turn it into a salad."
+    ),
+    p(
+      "I eat this porridge most often after a hard day. But I have started to keep the makings — rice, soy, scallions, an egg, some kind of greens — on a small shelf I am calling the bad-day shelf. The shelf is a quiet promise to the version of me who comes home tired. It says: dinner is forty-five minutes of patience and a stir every ten minutes. The rest of the time, you can lie on the couch."
+    ),
+    p(
+      "Most evenings I do not need the bad-day shelf. But the nights I do, the porridge is what saves me. Slow rice. Plenty of water. A few small toppings. A little kindness from the day before, finally cashed in."
+    )
+  ),
   s21: doc(
     h2("Air first, decisions later"),
     p(
@@ -694,35 +723,6 @@ export const STORY_BODIES: Record<string, StoryBodyDoc> = {
 
     p(
       "A small balcony cannot fix a city's waste problem. I do not need it to. The tub is not a solution; it is a practice. It changes the pace at which I throw things away. It asks me to notice moisture, carbon, smell, and time. It makes usefulness feel less like a purchase and more like a return. On mornings when I open the lid and smell rain-dark soil, I believe in small loops again."
-    )
-  ),
-  s20: doc(
-    p(
-      "There is a specific kind of bad day that does not respond to dinner. You have been on calls since nine. You have been on your feet since lunch. You came home and stared at the fridge for a long time without choosing anything. The thought of cooking — really cooking — is impossible. The thought of takeout is, somehow, worse."
-    ),
-    p(
-      "This is the day for okayu. Or jook, or congee, or any of the close cousins it has across Asia. Rice cooked very long, very slow, with much more water than you would normally use, until it dissolves into something between soup and porridge."
-    ),
-    h2("The proportions"),
-    p(
-      "For one bowl, take a small handful of rice — about half a cup of dry rice — rinse it, and put it in a small pot with about five cups of water. Yes, ten times the water. That is the point. A pinch of salt. Bring to a boil, then turn down to a slow simmer. Stir occasionally, mostly to keep the rice from sticking to the bottom of the pot."
-    ),
-    p(
-      "Then walk away. The porridge takes about forty-five minutes to an hour. You do not need to watch it. Set a timer for thirty minutes, return, stir, set another timer. The rice will gradually disappear into the water, becoming a soft, white, almost milky base that smells very faintly of itself."
-    ),
-    p("That is the entire dish. What you put on top is the rest."),
-    h2("What goes on top"),
-    p(
-      "A soft-boiled egg, broken in. A spoon of soy sauce. A pinch of white pepper. A few rings of scallion. A drizzle of sesame oil. If you have leftover roast chicken, shredded over the top. If you have a piece of pickled mustard greens from the third jar in the fridge, finely chopped. If there is a tiny piece of ginger left, grated."
-    ),
-    p(
-      "Pick three toppings. No more. The point of the dish is its softness; too many toppings turn it into a salad."
-    ),
-    p(
-      "I eat this porridge most often after a hard day. But I have started to keep the makings — rice, soy, scallions, an egg, some kind of greens — on a small shelf I am calling the bad-day shelf. The shelf is a quiet promise to the version of me who comes home tired. It says: dinner is forty-five minutes of patience and a stir every ten minutes. The rest of the time, you can lie on the couch."
-    ),
-    p(
-      "Most evenings I do not need the bad-day shelf. But the nights I do, the porridge is what saves me. Slow rice. Plenty of water. A few small toppings. A little kindness from the day before, finally cashed in."
     )
   ),
 

@@ -21,8 +21,8 @@ describe("reactions helpers (issue #90)", () => {
   test("toggleReaction creates the row on first call", async () => {
     const result = await toggleReaction({
       articleId: "s01",
-      memberId: "m_5102",
       kind: "loved",
+      memberId: "m_5102",
     });
     expect(result.active).toBe(true);
     expect(result.counts.loved).toBe(1);
@@ -32,13 +32,13 @@ describe("reactions helpers (issue #90)", () => {
   test("toggleReaction removes the row on second call", async () => {
     await toggleReaction({
       articleId: "s01",
-      memberId: "m_5102",
       kind: "loved",
+      memberId: "m_5102",
     });
     const result = await toggleReaction({
       articleId: "s01",
-      memberId: "m_5102",
       kind: "loved",
+      memberId: "m_5102",
     });
     expect(result.active).toBe(false);
     expect(result.counts.loved).toBe(0);
@@ -48,18 +48,18 @@ describe("reactions helpers (issue #90)", () => {
   test("counts roll up across members and kinds", async () => {
     await toggleReaction({
       articleId: "s01",
+      kind: "grew",
       memberId: "m_5102",
-      kind: "grew",
     });
     await toggleReaction({
       articleId: "s01",
+      kind: "grew",
       memberId: "m_6033",
-      kind: "grew",
     });
     await toggleReaction({
       articleId: "s01",
-      memberId: "m_7188",
       kind: "loved",
+      memberId: "m_7188",
     });
     const state = await getReactionState({
       articleId: "s01",
@@ -72,18 +72,18 @@ describe("reactions helpers (issue #90)", () => {
   test("a member can hold one of each kind on the same article", async () => {
     await toggleReaction({
       articleId: "s01",
-      memberId: "m_5102",
       kind: "grew",
+      memberId: "m_5102",
     });
     await toggleReaction({
       articleId: "s01",
-      memberId: "m_5102",
       kind: "learned",
+      memberId: "m_5102",
     });
     await toggleReaction({
       articleId: "s01",
-      memberId: "m_5102",
       kind: "loved",
+      memberId: "m_5102",
     });
     const state = await getReactionState({
       articleId: "s01",
@@ -96,13 +96,13 @@ describe("reactions helpers (issue #90)", () => {
   test("counts are scoped to the article id", async () => {
     await toggleReaction({
       articleId: "s01",
-      memberId: "m_5102",
       kind: "grew",
+      memberId: "m_5102",
     });
     await toggleReaction({
       articleId: "s02",
-      memberId: "m_5102",
       kind: "loved",
+      memberId: "m_5102",
     });
     const a = await getReactionState({ articleId: "s01" });
     const b = await getReactionState({ articleId: "s02" });
@@ -113,8 +113,8 @@ describe("reactions helpers (issue #90)", () => {
   test("mine is zero when caller doesn't pass memberId", async () => {
     await toggleReaction({
       articleId: "s01",
-      memberId: "m_5102",
       kind: "grew",
+      memberId: "m_5102",
     });
     const state = await getReactionState({ articleId: "s01" });
     expect(state.counts.grew).toBe(1);

@@ -38,58 +38,58 @@ export async function GET(request: Request): Promise<Response> {
 
   const [items, rules, config, ledger, behaviorLogs] = await Promise.all([
     prisma.growthItem.findMany({
-      where: { userId },
       include: { redemption: true },
       orderBy: { sequence: "asc" },
+      where: { userId },
     }),
     prisma.growthRule.findMany({ orderBy: { level: "asc" } }),
     prisma.growthConfig.findUnique({ where: { id: "default" } }),
     prisma.pointLedgerEntry.findMany({
-      where: { userId },
       orderBy: { id: "desc" },
       take: 5,
+      where: { userId },
     }),
     prisma.behaviorLog.findMany({
-      where: { userId },
       orderBy: { createdAt: "asc" },
+      where: { userId },
     }),
   ]);
 
   return NextResponse.json({
-    ok: true,
+    cap: config?.maxItemsPerMember ?? 3,
     items: items.map((item) => ({
+      completedAt: iso(item.completedAt),
+      createdAt: item.createdAt.toISOString(),
       id: item.id,
+      level: item.level,
       memberId: item.userId,
       nutrients: item.nutrients,
-      level: item.level,
-      sequence: item.sequence,
-      completedAt: iso(item.completedAt),
       redeemedAt: iso(item.redeemedAt ?? item.redemption?.createdAt ?? null),
       redemptionId: item.redemptionId ?? item.redemption?.id ?? undefined,
-      createdAt: item.createdAt.toISOString(),
+      sequence: item.sequence,
     })),
-    rules: rules.map((rule) => ({
-      level: rule.level,
-      name: rule.name,
-      jp: rule.jp,
-      threshold: rule.threshold,
-    })),
-    cap: config?.maxItemsPerMember ?? 3,
     ledger: ledger.map((entry) => ({
-      id: entry.id,
-      memberId: entry.userId,
       amount: entry.amount,
       balanceAfter: entry.balanceAfter,
-      reason: entry.reason,
       createdAt: entry.createdAt.toISOString(),
+      id: entry.id,
+      memberId: entry.userId,
+      reason: entry.reason,
+    })),
+    ok: true,
+    rules: rules.map((rule) => ({
+      jp: rule.jp,
+      level: rule.level,
+      name: rule.name,
+      threshold: rule.threshold,
     })),
     streak: computeStreak(
       behaviorLogs.map((log) => ({
-        id: log.id,
-        memberId: log.userId,
         action: log.action,
         articleId: log.articleId ?? undefined,
         createdAt: log.createdAt.toISOString(),
+        id: log.id,
+        memberId: log.userId,
       }))
     ),
   });

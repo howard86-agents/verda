@@ -9,11 +9,11 @@ export async function GET() {
   });
   return NextResponse.json(
     assets.map((asset) => ({
-      id: asset.id,
-      filename: asset.filename,
-      mimeType: asset.mimeType,
       alt: asset.alt,
       createdAt: asset.createdAt.toISOString(),
+      filename: asset.filename,
+      id: asset.id,
+      mimeType: asset.mimeType,
       url: asset.url,
     }))
   );
@@ -43,23 +43,23 @@ export async function POST(request: Request) {
 
   const asset = await prisma.mediaAsset.create({
     data: {
-      id: body.id,
+      alt: body.alt || "",
       filename: body.filename,
+      id: body.id,
       mimeType: body.mimeType,
       path: body.path,
       provider: body.provider || "local",
       url: body.url,
-      alt: body.alt || "",
     },
   });
 
   return NextResponse.json(
     {
-      id: asset.id,
-      filename: asset.filename,
-      mimeType: asset.mimeType,
       alt: asset.alt,
       createdAt: asset.createdAt.toISOString(),
+      filename: asset.filename,
+      id: asset.id,
+      mimeType: asset.mimeType,
       url: asset.url,
     },
     { status: 201 }

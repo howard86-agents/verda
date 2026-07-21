@@ -68,14 +68,14 @@ test("saving a story shows a +2 reward toast; saving the same story again does n
   // calling the API twice without DELETE between.
   await page.evaluate(async () => {
     await fetch("/api/collections", {
-      method: "POST",
+      body: JSON.stringify({ articleId: "s01", memberId: "m_4421" }),
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ memberId: "m_4421", articleId: "s01" }),
+      method: "POST",
     });
     await fetch("/api/collections", {
-      method: "POST",
+      body: JSON.stringify({ articleId: "s01", memberId: "m_4421" }),
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ memberId: "m_4421", articleId: "s01" }),
+      method: "POST",
     });
   });
   // Direct API calls don't go through the toast hook; the page-level

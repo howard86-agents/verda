@@ -49,11 +49,11 @@ function mockRewardFor(sequence: number, now: Date): MockReward {
   const expiresAt = new Date(now);
   expiresAt.setUTCDate(expiresAt.getUTCDate() + 30);
   return {
+    displayName: `Plant ${padded} reward`,
+    expiresAt,
+    fulfillmentRef: null,
     provider: "mock",
     rewardCode: `VERDA-PLANT-${padded}`,
-    displayName: `Plant ${padded} reward`,
-    fulfillmentRef: null,
-    expiresAt,
   };
 }
 
@@ -71,17 +71,17 @@ function serializeRedemption(redemption: {
   userId: string;
 }) {
   return {
-    id: redemption.id,
-    memberId: redemption.userId,
-    growthItemId: redemption.growthItemId,
-    growthItemSequence: redemption.growthItemSequence,
     createdAt: redemption.createdAt.toISOString(),
-    provider: redemption.provider,
-    rewardCode: redemption.rewardCode,
     displayName: redemption.displayName ?? undefined,
     expiresAt: redemption.expiresAt?.toISOString(),
     fulfillmentRef: redemption.fulfillmentRef,
+    growthItemId: redemption.growthItemId,
+    growthItemSequence: redemption.growthItemSequence,
+    id: redemption.id,
+    memberId: redemption.userId,
     metadata: redemption.metadata ?? undefined,
+    provider: redemption.provider,
+    rewardCode: redemption.rewardCode,
   };
 }
 
@@ -117,21 +117,21 @@ export async function POST(request: Request): Promise<Response> {
       const reward = mockRewardFor(item.sequence, now);
       const created = await tx.redemption.create({
         data: {
-          id: redemptionId(),
-          userId,
-          growthItemId: item.id,
-          growthItemSequence: item.sequence,
-          provider: reward.provider,
-          rewardCode: reward.rewardCode,
           displayName: reward.displayName,
           expiresAt: reward.expiresAt,
           fulfillmentRef: reward.fulfillmentRef,
+          growthItemId: item.id,
+          growthItemSequence: item.sequence,
+          id: redemptionId(),
+          provider: reward.provider,
+          rewardCode: reward.rewardCode,
+          userId,
         },
       });
 
       await tx.growthItem.update({
-        where: { id: item.id },
         data: { redeemedAt: now, redemptionId: created.id },
+        where: { id: item.id },
       });
 
       return { redemption: created };

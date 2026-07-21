@@ -8,10 +8,10 @@ const MEMBER_ID = "m_test";
 
 async function logRead(articleId: string): Promise<void> {
   await db.behaviorLogs.add({
-    memberId: MEMBER_ID,
     action: "read_complete",
     articleId,
     createdAt: new Date().toISOString(),
+    memberId: MEMBER_ID,
   });
 }
 
@@ -61,9 +61,9 @@ describe("evaluateBadges() — issue #93", () => {
 
   test("awards first_bloom when a growth item reaches level 3", async () => {
     await db.growthItems.add({
+      level: 3,
       memberId: MEMBER_ID,
       nutrients: 200,
-      level: 3,
       sequence: 1,
     });
     const awarded = await evaluateBadges(MEMBER_ID);
@@ -72,9 +72,9 @@ describe("evaluateBadges() — issue #93", () => {
 
   test("does not award first_bloom below level 3", async () => {
     await db.growthItems.add({
+      level: 2,
       memberId: MEMBER_ID,
       nutrients: 60,
-      level: 2,
       sequence: 1,
     });
     const awarded = await evaluateBadges(MEMBER_ID);
@@ -102,16 +102,16 @@ describe("evaluateBadges() — issue #93", () => {
 
   test("storage layer rejects duplicate awards directly", async () => {
     await db.memberBadges.add({
-      memberId: MEMBER_ID,
       badgeId: "first_read",
       earnedAt: new Date().toISOString(),
+      memberId: MEMBER_ID,
     });
     let threw = false;
     try {
       await db.memberBadges.add({
-        memberId: MEMBER_ID,
         badgeId: "first_read",
         earnedAt: new Date().toISOString(),
+        memberId: MEMBER_ID,
       });
     } catch {
       threw = true;

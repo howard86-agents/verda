@@ -156,17 +156,17 @@ async function recordVersion(args: {
 }) {
   const { savedId, role, status, bodyJson } = args;
   await fetch(`/api/cms/articles/${savedId}/versions`, {
-    method: "POST",
+    body: JSON.stringify({
+      bodyJson,
+      editor: adminIdFor(role),
+      status: status || "draft",
+      summary: "",
+    }),
     headers: {
       "Content-Type": "application/json",
       "x-cms-role": role,
     },
-    body: JSON.stringify({
-      editor: adminIdFor(role),
-      status: status || "draft",
-      bodyJson,
-      summary: "",
-    }),
+    method: "POST",
   });
 }
 
@@ -306,6 +306,8 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
   }, []);
 
   const editor = useEditor({
+    content: "",
+    editable: can("edit_draft", role),
     extensions: [
       StarterKit.configure({
         heading: { levels: [1, 2, 3] },
@@ -315,8 +317,6 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
       Youtube.configure({ controls: true }),
       Placeholder.configure({ placeholder: "Start writing…" }),
     ],
-    content: "",
-    editable: can("edit_draft", role),
   });
 
   // Load article
@@ -371,20 +371,20 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
     setSaving(true);
     const bodyJson = JSON.stringify(editor.getJSON());
     const payload = {
-      title,
-      jp,
-      slug,
+      author,
+      bodyJson,
       cat,
+      coverAssetId: coverAssetId || undefined,
+      coverFocalPoint,
+      coverUrl: coverUrl || undefined,
+      jp,
+      kind,
       section: section || undefined,
       series: composeSeriesPayload(seriesName, seriesOrdinal),
+      slug,
       submittedBy: submittedBy.trim() || undefined,
       tag,
-      author,
-      kind,
-      bodyJson,
-      coverAssetId: coverAssetId || undefined,
-      coverUrl: coverUrl || undefined,
-      coverFocalPoint,
+      title,
     };
 
     const url = currentId
@@ -393,12 +393,12 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
     const method = currentId ? "PUT" : "POST";
 
     const res = await fetch(url, {
-      method,
+      body: JSON.stringify(payload),
       headers: {
         "Content-Type": "application/json",
         "x-cms-role": role,
       },
-      body: JSON.stringify(payload),
+      method,
     });
 
     if (res.ok) {
@@ -410,7 +410,7 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
       if (!currentId) {
         adoptCreatedArticle(data);
       }
-      await recordVersion({ savedId, role, status: data.status, bodyJson });
+      await recordVersion({ bodyJson, role, savedId, status: data.status });
       await loadVersions(savedId);
       setLastSaved(
         new Date().toLocaleTimeString([], {
@@ -476,8 +476,8 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
           onOpenSchedule={() => setShowScheduleDialog(true)}
           onPublish={async () => {
             const res = await fetch(`/api/cms/articles/${currentId}/publish`, {
-              method: "POST",
               headers: { "x-cms-role": role },
+              method: "POST",
             });
             if (res.ok) {
               setArticle((a) => (a ? { ...a, status: "published" } : a));
@@ -489,8 +489,8 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
             const res = await fetch(
               `/api/cms/articles/${currentId}/unpublish`,
               {
-                method: "POST",
                 headers: { "x-cms-role": role },
+                method: "POST",
               }
             );
             if (res.ok) {
@@ -654,10 +654,10 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
                 <div className="mt-2 font-mono text-[10px] text-vermilion uppercase tracking-[0.14em]">
                   Scheduled for{" "}
                   {new Date(article.scheduledAt).toLocaleString([], {
-                    month: "short",
                     day: "numeric",
                     hour: "2-digit",
                     minute: "2-digit",
+                    month: "short",
                   })}
                 </div>
               )}
@@ -817,10 +817,10 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
                       <div>
                         <div className="font-mono text-[10px] text-ink tracking-[0.06em]">
                           {new Date(v.timestamp).toLocaleString([], {
-                            month: "short",
                             day: "numeric",
                             hour: "2-digit",
                             minute: "2-digit",
+                            month: "short",
                           })}
                         </div>
                         <div className="font-mono text-[9px] text-muted tracking-[0.06em]">
@@ -867,7 +867,7 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
               editor
                 .chain()
                 .focus()
-                .setImage({ src: asset.url, alt: asset.alt })
+                .setImage({ alt: asset.alt, src: asset.url })
                 .run();
             }
             setShowMediaPicker(null);
@@ -877,14 +877,14 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
       {showPreview && canEdit && (
         <ArticlePreview
           draft={{
-            title,
-            jp,
-            cat,
-            tag,
             author,
-            coverUrl: coverUrl || null,
-            coverFocalPoint,
             bodyJson: editor ? JSON.stringify(editor.getJSON()) : "",
+            cat,
+            coverFocalPoint,
+            coverUrl: coverUrl || null,
+            jp,
+            tag,
+            title,
           }}
           onClose={() => setShowPreview(false)}
         />
@@ -896,12 +896,12 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
           onClose={() => setShowScheduleDialog(false)}
           onPublishNow={async () => {
             const res = await fetch(`/api/cms/articles/${currentId}/publish`, {
-              method: "POST",
               headers: { "x-cms-role": role },
+              method: "POST",
             });
             if (res.ok) {
               setArticle((a) =>
-                a ? { ...a, status: "published", scheduledAt: undefined } : a
+                a ? { ...a, scheduledAt: undefined, status: "published" } : a
               );
               track("admin_article_publish", { articleId: currentId });
             }
@@ -909,7 +909,7 @@ export function ArticleEditor({ articleId }: { articleId: string | null }) {
           }}
           onScheduled={(scheduledAt) => {
             setArticle((a) =>
-              a ? { ...a, status: "scheduled", scheduledAt } : a
+              a ? { ...a, scheduledAt, status: "scheduled" } : a
             );
             setShowScheduleDialog(false);
           }}
@@ -1062,12 +1062,12 @@ function ScheduleDialog({
         return;
       }
       const res = await fetch(`/api/cms/articles/${articleId}/schedule`, {
-        method: "POST",
+        body: JSON.stringify({ scheduledAt: date.toISOString() }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({ scheduledAt: date.toISOString() }),
+        method: "POST",
       });
       if (!res.ok) {
         setError("Could not schedule the article.");

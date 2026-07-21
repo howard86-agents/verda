@@ -47,11 +47,11 @@ const directUrl = normalizeDatabaseUrl(
 );
 
 export default defineConfig({
-  schema: "prisma/schema.prisma",
-  migrations: {
-    path: "prisma/migrations",
-  },
   datasource: {
     url: directUrl,
   },
+  migrations: {
+    path: "prisma/migrations",
+  },
+  schema: "prisma/schema.prisma",
 });

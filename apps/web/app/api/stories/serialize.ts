@@ -75,20 +75,20 @@ function serializeSeries(
  */
 export function serializeArticle(article: Article): SerializedArticle {
   const out: SerializedArticle = {
-    id: article.id,
-    slug: article.slug,
-    kind: article.kind,
+    author: article.author,
     cat: article.cat,
-    tag: article.tag,
-    title: article.title,
-    jp: article.jp,
-    sum: article.sum,
-    img: article.img,
+    date: article.date,
+    id: article.id,
     imagePrompt: article.imagePrompt,
     imageSeed: article.imageSeed,
+    img: article.img,
+    jp: article.jp,
+    kind: article.kind,
     read: article.read,
-    date: article.date,
-    author: article.author,
+    slug: article.slug,
+    sum: article.sum,
+    tag: article.tag,
+    title: article.title,
   };
 
   const status = trimmedString(article.status);

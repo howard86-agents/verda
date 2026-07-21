@@ -61,13 +61,13 @@ async function handleReadComplete(
   const newBadges = await evaluateBadges(userId);
 
   return NextResponse.json({
-    ok: true,
-    points: result.points + (streakResult?.points ?? 0),
     balance: streakResult?.balance ?? result.balance,
     level: streakResult?.level ?? result.level,
+    newBadges,
+    ok: true,
+    points: result.points + (streakResult?.points ?? 0),
     streak: 0,
     streakPoints: streakResult?.points ?? 0,
-    newBadges,
   });
 }
 
@@ -84,13 +84,13 @@ async function handleCheckIn(userId: string): Promise<Response> {
   const newBadges = await evaluateBadges(userId);
 
   return NextResponse.json({
-    ok: true,
-    points: result.points + (streakResult?.points ?? 0),
     balance: streakResult?.balance ?? result.balance,
     level: streakResult?.level ?? result.level,
+    newBadges,
+    ok: true,
+    points: result.points + (streakResult?.points ?? 0),
     streak: 0,
     streakPoints: streakResult?.points ?? 0,
-    newBadges,
   });
 }
 
@@ -131,13 +131,13 @@ export async function awardPoints(
     return await prisma.$transaction(async (tx) => {
       // Write behavior log (unique constraint enforces idempotency for per-article)
       await tx.behaviorLog.create({
-        data: { userId, action, articleId: articleId ?? null },
+        data: { action, articleId: articleId ?? null, userId },
       });
 
       // Get current balance
       const lastEntry = await tx.pointLedgerEntry.findFirst({
-        where: { userId },
         orderBy: { id: "desc" },
+        where: { userId },
       });
       const currentBalance = lastEntry?.balanceAfter ?? 0;
       const newBalance = currentBalance + rule.points;
@@ -145,10 +145,10 @@ export async function awardPoints(
       // Write ledger entry
       await tx.pointLedgerEntry.create({
         data: {
-          userId,
           amount: rule.points,
           balanceAfter: newBalance,
           reason: `${action}: ${articleId ?? "n/a"}`,
+          userId,
         },
       });
 
@@ -158,7 +158,7 @@ export async function awardPoints(
       // Compute level
       const level = await computeLevel(tx, newBalance);
 
-      return { points: rule.points, balance: newBalance, level };
+      return { balance: newBalance, level, points: rule.points };
     });
   } catch (error: unknown) {
     // Unique constraint violation = idempotency guard fired
@@ -177,7 +177,7 @@ async function checkDuplicate(
 ): Promise<boolean> {
   if (limitType === "per-article" && articleId) {
     const existing = await prisma.behaviorLog.findUnique({
-      where: { userId_action_articleId: { userId, action, articleId } },
+      where: { userId_action_articleId: { action, articleId, userId } },
     });
     return !!existing;
   }
@@ -189,9 +189,9 @@ async function checkDuplicate(
     tomorrow.setDate(tomorrow.getDate() + 1);
     const existing = await prisma.behaviorLog.findFirst({
       where: {
-        userId,
         action,
         createdAt: { gte: today, lt: tomorrow },
+        userId,
       },
     });
     return !!existing;
@@ -199,7 +199,7 @@ async function checkDuplicate(
 
   if (limitType === "total") {
     const existing = await prisma.behaviorLog.findFirst({
-      where: { userId, action },
+      where: { action, userId },
     });
     return !!existing;
   }
@@ -219,12 +219,12 @@ async function computeLevel(tx: TxClient, balance: number): Promise<number> {
 
 async function readState(userId: string): Promise<AwardResult> {
   const lastEntry = await prisma.pointLedgerEntry.findFirst({
-    where: { userId },
     orderBy: { id: "desc" },
+    where: { userId },
   });
   const balance = lastEntry?.balanceAfter ?? 0;
   const rules = await prisma.growthRule.findMany({ orderBy: { level: "asc" } });
-  return { points: 0, balance, level: levelFor(balance, rules) };
+  return { balance, level: levelFor(balance, rules), points: 0 };
 }
 
 function isUniqueConstraintError(error: unknown): boolean {

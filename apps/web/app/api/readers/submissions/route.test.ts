@@ -34,15 +34,15 @@ const TEST_USER_ID = "m_submissions_133";
 const TEST_USER_EMAIL = "submissions_133@example.test";
 
 const VALID_BODY = JSON.stringify({
-  type: "doc",
   content: [
     {
-      type: "paragraph",
       content: [
-        { type: "text", text: "A real reader submission body for approval." },
+        { text: "A real reader submission body for approval.", type: "text" },
       ],
+      type: "paragraph",
     },
   ],
+  type: "doc",
 });
 
 let currentSession: {
@@ -55,13 +55,13 @@ mock.module("../../../../auth", () => ({
 
 async function ensureUser(): Promise<void> {
   await prisma.user.upsert({
-    where: { id: TEST_USER_ID },
-    update: { email: TEST_USER_EMAIL, name: "Submitter 133" },
     create: {
-      id: TEST_USER_ID,
       email: TEST_USER_EMAIL,
+      id: TEST_USER_ID,
       name: "Submitter 133",
     },
+    update: { email: TEST_USER_EMAIL, name: "Submitter 133" },
+    where: { id: TEST_USER_ID },
   });
 }
 
@@ -87,8 +87,8 @@ describe.skipIf(skip)("POST /api/readers/submissions (issue #133)", () => {
     await clearSubmissions();
     currentSession = {
       user: {
-        id: TEST_USER_ID,
         email: TEST_USER_EMAIL,
+        id: TEST_USER_ID,
         name: "Submitter 133",
       },
     };
@@ -99,11 +99,11 @@ describe.skipIf(skip)("POST /api/readers/submissions (issue #133)", () => {
 
     const res = await POST(
       new Request("http://localhost/api/readers/submissions", {
-        method: "POST",
         body: JSON.stringify({
-          title: "Reader field note",
           bodyJson: VALID_BODY,
+          title: "Reader field note",
         }),
+        method: "POST",
       })
     );
 
@@ -129,18 +129,18 @@ describe.skipIf(skip)("POST /api/readers/submissions (issue #133)", () => {
 
     const res = await POST(
       new Request("http://localhost/api/readers/submissions", {
-        method: "POST",
         body: JSON.stringify({
-          title: "Reader field note",
           bodyJson: VALID_BODY,
+          title: "Reader field note",
         }),
+        method: "POST",
       })
     );
 
     expect(res.status).toBe(401);
 
     const count = await prisma.article.count({
-      where: { submittedBy: TEST_USER_ID, status: "pending" },
+      where: { status: "pending", submittedBy: TEST_USER_ID },
     });
     expect(count).toBe(0);
   });

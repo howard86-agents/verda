@@ -24,15 +24,15 @@ import { STORY_BODIES } from "./story-bodies";
 const SEED_KEY = "verda.seeded";
 
 const PUBLIC_IMAGES = [
-  { path: "/img/stories/s01.webp", filename: "s01.webp" },
-  { path: "/img/stories/s02.webp", filename: "s02.webp" },
-  { path: "/img/stories/s03.webp", filename: "s03.webp" },
-  { path: "/img/stories/s04.webp", filename: "s04.webp" },
-  { path: "/img/stories/s05.webp", filename: "s05.webp" },
-  { path: "/img/stories/s06.webp", filename: "s06.webp" },
-  { path: "/img/social/r01.webp", filename: "r01.webp" },
-  { path: "/img/social/r02.webp", filename: "r02.webp" },
-  { path: "/img/social/r03.webp", filename: "r03.webp" },
+  { filename: "s01.webp", path: "/img/stories/s01.webp" },
+  { filename: "s02.webp", path: "/img/stories/s02.webp" },
+  { filename: "s03.webp", path: "/img/stories/s03.webp" },
+  { filename: "s04.webp", path: "/img/stories/s04.webp" },
+  { filename: "s05.webp", path: "/img/stories/s05.webp" },
+  { filename: "s06.webp", path: "/img/stories/s06.webp" },
+  { filename: "r01.webp", path: "/img/social/r01.webp" },
+  { filename: "r02.webp", path: "/img/social/r02.webp" },
+  { filename: "r03.webp", path: "/img/social/r03.webp" },
 ];
 
 function readerSeedFor(s: Social): Article {
@@ -46,38 +46,38 @@ function readerSeedFor(s: Social): Article {
       ? attr.body
       : [`${s.title} — sent in by ${s.src} on ${s.date}.`];
   return {
-    id: s.id,
-    slug: s.slug,
-    kind: s.kind,
+    author: "",
+    bodyJson: JSON.stringify({
+      content: paragraphs.map((text) => ({
+        content: [{ text, type: "text" }],
+        type: "paragraph",
+      })),
+      type: "doc",
+    }),
     cat: "",
-    tag: s.tag,
-    title: s.title,
-    jp: "",
-    sum: "",
-    img: s.img,
+    contributors: attr?.contributors,
+    date: s.date,
+    id: s.id,
     imagePrompt: s.imagePrompt,
     imageSeed: s.imageSeed,
-    read: 0,
-    date: s.date,
-    author: "",
-    src: s.src,
-    submittedBy: s.submittedBy,
-    sourceUrl: attr?.sourceUrl,
+    img: s.img,
+    jp: "",
+    kind: s.kind,
     license: attr?.license,
-    contributors: attr?.contributors,
+    read: 0,
+    slug: s.slug,
+    sourceUrl: attr?.sourceUrl,
+    src: s.src,
     // Seeded reader items are editorially approved; mark them
     // `published` so the public Readers listing (and the homepage
     // reader sidebar) populates on first boot. The user-submission
     // path (#91) keeps creating `pending` rows, which the listing
     // continues to filter out.
     status: "published",
-    bodyJson: JSON.stringify({
-      type: "doc",
-      content: paragraphs.map((text) => ({
-        type: "paragraph",
-        content: [{ type: "text", text }],
-      })),
-    }),
+    submittedBy: s.submittedBy,
+    sum: "",
+    tag: s.tag,
+    title: s.title,
   };
 }
 
@@ -95,12 +95,12 @@ async function seedMedia() {
         }
         const blob = await res.blob();
         return {
-          id: `seed_${i + 1}`,
-          filename: img.filename,
-          mimeType: "image/webp",
-          blob,
           alt: img.filename.replace(".webp", ""),
+          blob,
           createdAt: new Date().toISOString(),
+          filename: img.filename,
+          id: `seed_${i + 1}`,
+          mimeType: "image/webp",
         };
       } catch {
         return null;
@@ -136,34 +136,34 @@ export async function seedIfEmpty() {
       const bodyJson = customBody
         ? JSON.stringify(customBody)
         : JSON.stringify({
-            type: "doc",
             content: [
               {
+                content: [{ text: s.sum, type: "text" }],
                 type: "paragraph",
-                content: [{ type: "text", text: s.sum }],
               },
             ],
+            type: "doc",
           });
       return {
-        id: s.id,
-        slug: s.slug,
-        kind: s.kind,
+        author: s.author,
+        bodyJson,
         cat: s.cat,
-        section: s.section,
-        series: s.series,
-        tag: s.tag,
-        title: s.title,
-        jp: s.jp,
-        sum: s.sum,
-        img: s.img,
+        date: s.date,
+        id: s.id,
         imagePrompt: s.imagePrompt,
         imageSeed: s.imageSeed,
+        img: s.img,
+        jp: s.jp,
+        kind: s.kind,
         read: s.read,
-        date: s.date,
-        author: s.author,
-        submittedBy: s.submittedBy,
+        section: s.section,
+        series: s.series,
+        slug: s.slug,
         status: "published",
-        bodyJson,
+        submittedBy: s.submittedBy,
+        sum: s.sum,
+        tag: s.tag,
+        title: s.title,
       };
     })
   );
@@ -177,9 +177,9 @@ export async function seedIfEmpty() {
 
   await db.growthRules.bulkPut(
     GROWTH_LEVELS.map((g) => ({
+      jp: g.jp,
       level: g.n,
       name: g.name,
-      jp: g.jp,
       threshold: g.threshold,
     }))
   );
@@ -190,10 +190,10 @@ export async function seedIfEmpty() {
   });
 
   await db.members.put({
-    id: MEMBER.memberId,
-    name: MEMBER.name,
     email: MEMBER.email,
+    id: MEMBER.memberId,
     joined: MEMBER.joined,
+    name: MEMBER.name,
   });
 
   // Sample members beyond the logged-in MEMBER (issue #31 + #97). Every
@@ -212,32 +212,32 @@ export async function seedIfEmpty() {
 
   await db.rewardRules.bulkPut([
     {
-      id: "rr_read",
       action: "read_complete",
+      enabled: true,
+      id: "rr_read",
+      limitType: "per-article",
       points: 10,
-      enabled: true,
-      limitType: "per-article",
     },
     {
-      id: "rr_checkin",
       action: "daily_check_in",
-      points: 5,
       enabled: true,
+      id: "rr_checkin",
       limitType: "per-day",
+      points: 5,
     },
     {
-      id: "rr_collect",
       action: "collect",
-      points: 2,
       enabled: true,
+      id: "rr_collect",
       limitType: "per-article",
+      points: 2,
     },
     {
-      id: "rr_streak_bonus",
       action: "streak_bonus",
-      points: 5,
       enabled: true,
+      id: "rr_streak_bonus",
       limitType: "per-day",
+      points: 5,
     },
     // Community rules (issue #104). Posting a comment, adding a
     // reaction, and having a submission approved each award nutrients
@@ -269,28 +269,28 @@ export async function seedIfEmpty() {
   // also exercised on the rest.
   await db.comments.bulkPut([
     {
-      id: "cmt_seed_01",
       articleId: "s01",
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
+      id: "cmt_seed_01",
       memberId: "m_5102",
       memberName: "Hana Watanabe",
       text: "The 'one small thing' framing landed for me. I've been overcomplicating mornings.",
-      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
     },
     {
-      id: "cmt_seed_02",
       articleId: "s01",
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
+      id: "cmt_seed_02",
       memberId: "m_6033",
       memberName: "Renji Park",
       text: "Reading this on the train; somehow it slowed the train down too.",
-      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
     },
     {
-      id: "cmt_seed_03",
       articleId: "s04",
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
+      id: "cmt_seed_03",
       memberId: "m_7188",
       memberName: "Aiko Sato",
       text: "We've kept up the after-dinner walk for three weeks now. Ten minutes is enough.",
-      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
     },
   ]);
 
@@ -302,34 +302,34 @@ export async function seedIfEmpty() {
     new Date(Date.now() - offsetMinutes * 60 * 1000).toISOString();
   await db.reactions.bulkAdd([
     {
-      memberId: "m_5102",
       articleId: "s01",
-      kind: "grew",
       createdAt: reactionStamp(120),
-    },
-    {
-      memberId: "m_6033",
-      articleId: "s01",
-      kind: "loved",
-      createdAt: reactionStamp(60),
-    },
-    {
-      memberId: "m_7188",
-      articleId: "s01",
-      kind: "learned",
-      createdAt: reactionStamp(30),
-    },
-    {
-      memberId: "m_5102",
-      articleId: "s04",
-      kind: "loved",
-      createdAt: reactionStamp(20),
-    },
-    {
-      memberId: "m_6033",
-      articleId: "s04",
       kind: "grew",
+      memberId: "m_5102",
+    },
+    {
+      articleId: "s01",
+      createdAt: reactionStamp(60),
+      kind: "loved",
+      memberId: "m_6033",
+    },
+    {
+      articleId: "s01",
+      createdAt: reactionStamp(30),
+      kind: "learned",
+      memberId: "m_7188",
+    },
+    {
+      articleId: "s04",
+      createdAt: reactionStamp(20),
+      kind: "loved",
+      memberId: "m_5102",
+    },
+    {
+      articleId: "s04",
       createdAt: reactionStamp(10),
+      kind: "grew",
+      memberId: "m_6033",
     },
   ]);
 

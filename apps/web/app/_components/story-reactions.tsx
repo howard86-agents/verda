@@ -14,9 +14,9 @@ interface ButtonMeta {
 }
 
 const BUTTONS: ButtonMeta[] = [
-  { kind: "grew", emoji: "🌱", label: "grew me", subtitle: "育った" },
-  { kind: "learned", emoji: "💡", label: "learned", subtitle: "学んだ" },
-  { kind: "loved", emoji: "🤍", label: "loved", subtitle: "愛した" },
+  { emoji: "🌱", kind: "grew", label: "grew me", subtitle: "育った" },
+  { emoji: "💡", kind: "learned", label: "learned", subtitle: "学んだ" },
+  { emoji: "🤍", kind: "loved", label: "loved", subtitle: "愛した" },
 ];
 
 /**
@@ -34,7 +34,6 @@ export function StoryReactions({ articleId }: { articleId: string }) {
   const [signInPrompt, setSignInPrompt] = useState(false);
 
   const stateQuery = useQuery<ReactionState>({
-    queryKey,
     queryFn: async () => {
       const params = new URLSearchParams();
       if (member?.id) {
@@ -49,6 +48,7 @@ export function StoryReactions({ articleId }: { articleId: string }) {
       }
       return (await res.json()) as ReactionState;
     },
+    queryKey,
   });
 
   const toggle = useMutation({
@@ -59,9 +59,9 @@ export function StoryReactions({ articleId }: { articleId: string }) {
       const res = await fetch(
         `/api/articles/${encodeURIComponent(articleId)}/reactions`,
         {
-          method: "POST",
+          body: JSON.stringify({ kind, memberId: member.id }),
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ memberId: member.id, kind }),
+          method: "POST",
         }
       );
       if (!res.ok) {

@@ -31,9 +31,9 @@ async function fetchReaderItems(): Promise<Article[]> {
     kinds.map(async (k) => {
       const params = new URLSearchParams({
         kind: k,
-        sort: "latest",
-        page: "1",
         limit: "3",
+        page: "1",
+        sort: "latest",
       });
       const res = await fetch(`/api/stories?${params}`);
       if (!res.ok) {
@@ -84,13 +84,12 @@ function HomeEmpty() {
 
 export default function HomePage() {
   const brandQuery = useQuery<HomeFeed>({
-    queryKey: ["home", "brand"],
     queryFn: async () => {
       const params = new URLSearchParams({
         kind: "brand",
-        sort: "latest",
-        page: "1",
         limit: "7",
+        page: "1",
+        sort: "latest",
       });
       const res = await fetch(`/api/stories?${params}`);
       if (!res.ok) {
@@ -99,10 +98,11 @@ export default function HomePage() {
       const data = (await res.json()) as ListingResponse;
       return pickHomeFeed(data.items);
     },
+    queryKey: ["home", "brand"],
   });
   const readersQuery = useQuery<Article[]>({
-    queryKey: ["home", "readers"],
     queryFn: fetchReaderItems,
+    queryKey: ["home", "readers"],
   });
 
   if (brandQuery.isLoading) {

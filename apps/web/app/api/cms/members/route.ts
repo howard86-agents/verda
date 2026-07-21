@@ -26,9 +26,9 @@ export async function GET(request: Request): Promise<Response> {
   );
 
   const members = await prisma.memberProfile.findMany({
-    where: includeDeleted ? undefined : { deletedAt: null },
     include: { user: true },
     orderBy: { displayName: "asc" },
+    where: includeDeleted ? undefined : { deletedAt: null },
   });
 
   const visible = q
@@ -55,34 +55,34 @@ async function serializeListItem(
   const [balance, growth] = await Promise.all([
     currentBalance(member.userId),
     prisma.growthItem.findFirst({
-      where: { userId: member.userId, completedAt: null },
       orderBy: { sequence: "desc" },
+      where: { completedAt: null, userId: member.userId },
     }),
   ]);
 
   return {
-    id: member.userId,
-    name: member.displayName,
-    email: member.user.email,
-    joined: member.joined,
-    deletedAt: member.deletedAt?.toISOString() ?? null,
     balance,
+    deletedAt: member.deletedAt?.toISOString() ?? null,
+    email: member.user.email,
+    id: member.userId,
+    joined: member.joined,
     level: growth?.level ?? (await levelForBalance(balance)),
+    name: member.displayName,
   };
 }
 
 export async function currentBalance(userId: string): Promise<number> {
   const lastEntry = await prisma.pointLedgerEntry.findFirst({
-    where: { userId },
     orderBy: { id: "desc" },
+    where: { userId },
   });
   return lastEntry?.balanceAfter ?? 0;
 }
 
 export async function levelForBalance(balance: number): Promise<number> {
   const rule = await prisma.growthRule.findFirst({
-    where: { threshold: { lte: balance } },
     orderBy: { level: "desc" },
+    where: { threshold: { lte: balance } },
   });
   return rule?.level ?? 1;
 }

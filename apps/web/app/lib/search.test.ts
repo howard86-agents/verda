@@ -4,59 +4,59 @@ import { flattenBodyJson, searchArticles } from "./search";
 
 function fixture(id: string, partial: Partial<Article> = {}): Article {
   return {
-    id,
-    slug: id,
-    kind: "brand",
+    author: "Lin K.",
     cat: "",
-    tag: "",
-    title: `Story ${id}`,
-    jp: "",
-    sum: "",
-    img: "",
+    date: "May 18",
+    id,
     imagePrompt: "",
     imageSeed: 0,
+    img: "",
+    jp: "",
+    kind: "brand",
     read: 5,
-    date: "May 18",
-    author: "Lin K.",
+    slug: id,
+    sum: "",
+    tag: "",
+    title: `Story ${id}`,
     ...partial,
   };
 }
 
 const POOL: Article[] = [
   fixture("s01", {
-    title: "The quiet rituals that shape a slower morning",
-    sum: "On choosing one small thing — and letting it stay small.",
-    section: "mindful-living",
-    tag: "morning",
     bodyJson: JSON.stringify({
-      type: "doc",
       content: [
         {
-          type: "paragraph",
           content: [
             {
-              type: "text",
               text: "I keep a single ceramic cup by the window.",
+              type: "text",
             },
           ],
+          type: "paragraph",
         },
       ],
+      type: "doc",
     }),
     date: "May 18",
+    section: "mindful-living",
+    sum: "On choosing one small thing — and letting it stay small.",
+    tag: "morning",
+    title: "The quiet rituals that shape a slower morning",
   }),
   fixture("s02", {
-    title: "A spring bowl, in five colors",
-    sum: "How a handful of soaked grains became a habit.",
-    section: "nutrition",
-    tag: "recipe",
     date: "May 16",
+    section: "nutrition",
+    sum: "How a handful of soaked grains became a habit.",
+    tag: "recipe",
+    title: "A spring bowl, in five colors",
   }),
   fixture("s03", {
-    title: "Reading the soil",
-    sum: "Curling, yellow tips, and the patience of clay.",
-    section: "earth-garden",
-    tag: "season",
     date: "May 14",
+    section: "earth-garden",
+    sum: "Curling, yellow tips, and the patience of clay.",
+    tag: "season",
+    title: "Reading the soil",
   }),
 ];
 
@@ -69,21 +69,21 @@ describe("flattenBodyJson()", () => {
 
   test("walks nested content and joins text leaves", () => {
     const json = JSON.stringify({
-      type: "doc",
       content: [
         {
-          type: "paragraph",
           content: [
-            { type: "text", text: "first" },
-            { type: "text", text: " " },
-            { type: "text", text: "second" },
+            { text: "first", type: "text" },
+            { text: " ", type: "text" },
+            { text: "second", type: "text" },
           ],
+          type: "paragraph",
         },
         {
+          content: [{ text: "third", type: "text" }],
           type: "paragraph",
-          content: [{ type: "text", text: "third" }],
         },
       ],
+      type: "doc",
     });
     expect(flattenBodyJson(json)).toBe("first   second third");
   });
@@ -128,13 +128,13 @@ describe("searchArticles() — issue #99", () => {
   test("title matches outrank body matches", () => {
     const titlePool = [
       fixture("body-only", {
-        title: "Untitled",
         bodyJson: JSON.stringify({
-          type: "doc",
           content: [
-            { type: "paragraph", content: [{ type: "text", text: "windows" }] },
+            { content: [{ text: "windows", type: "text" }], type: "paragraph" },
           ],
+          type: "doc",
         }),
+        title: "Untitled",
       }),
       fixture("title-match", {
         title: "Windows on a slower year",
@@ -159,15 +159,15 @@ describe("searchArticles() — issue #99", () => {
 
   test("respects limit", () => {
     const big = Array.from({ length: 10 }, (_, i) =>
-      fixture(`m${i}`, { title: `morning ${i}`, tag: "morning" })
+      fixture(`m${i}`, { tag: "morning", title: `morning ${i}` })
     );
     expect(searchArticles("morning", big, 3)).toHaveLength(3);
   });
 
   test("breaks ties by date desc", () => {
     const pool = [
-      fixture("old", { title: "Quiet morning", date: "May 10" }),
-      fixture("new", { title: "Quiet morning", date: "May 22" }),
+      fixture("old", { date: "May 10", title: "Quiet morning" }),
+      fixture("new", { date: "May 22", title: "Quiet morning" }),
     ];
     const hits = searchArticles("quiet morning", pool);
     expect(hits[0]?.article.id).toBe("new");

@@ -28,8 +28,8 @@ const skip = !ready;
 // In mock API mode, guardRole trusts x-cms-role header
 function cmsHeaders(role: string): Headers {
   return new Headers({
-    "x-cms-role": role,
     "content-type": "application/json",
+    "x-cms-role": role,
   });
 }
 
@@ -40,9 +40,9 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
     const { POST } = await import("./route");
     const res = await POST(
       new Request("http://localhost/api/cms/articles", {
-        method: "POST",
+        body: JSON.stringify({ tag: "test", title: "Test Draft" }),
         headers: cmsHeaders("editor"),
-        body: JSON.stringify({ title: "Test Draft", tag: "test" }),
+        method: "POST",
       })
     );
     expect(res.status).toBe(201);
@@ -60,12 +60,12 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
     const { POST } = await import("./route");
     const res = await POST(
       new Request("http://localhost/api/cms/articles", {
-        method: "POST",
-        headers: new Headers({
-          "x-cms-role": "reader" as string,
-          "content-type": "application/json",
-        }),
         body: JSON.stringify({ title: "Nope" }),
+        headers: new Headers({
+          "content-type": "application/json",
+          "x-cms-role": "reader" as string,
+        }),
+        method: "POST",
       })
     );
     // reader is not a valid CmsRole, so guardRole returns 401
@@ -76,9 +76,9 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
     const { PUT } = await import("./[id]/route");
     const res = await PUT(
       new Request(`http://localhost/api/cms/articles/${testArticleId}`, {
-        method: "PUT",
-        headers: cmsHeaders("editor"),
         body: JSON.stringify({ title: "Updated Title" }),
+        headers: cmsHeaders("editor"),
+        method: "PUT",
       }),
       { params: Promise.resolve({ id: testArticleId }) }
     );
@@ -93,8 +93,8 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
       new Request(
         `http://localhost/api/cms/articles/${testArticleId}/publish`,
         {
-          method: "POST",
           headers: cmsHeaders("editor"),
+          method: "POST",
         }
       ),
       { params: Promise.resolve({ id: testArticleId }) }
@@ -108,8 +108,8 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
       new Request(
         `http://localhost/api/cms/articles/${testArticleId}/publish`,
         {
-          method: "POST",
           headers: cmsHeaders("publisher"),
+          method: "POST",
         }
       ),
       { params: Promise.resolve({ id: testArticleId }) }
@@ -125,7 +125,7 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
     const res = await POST(
       new Request(
         `http://localhost/api/cms/articles/${testArticleId}/unpublish`,
-        { method: "POST", headers: cmsHeaders("publisher") }
+        { headers: cmsHeaders("publisher"), method: "POST" }
       ),
       { params: Promise.resolve({ id: testArticleId }) }
     );
@@ -137,16 +137,16 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
   test("POST and GET versions — editor snapshots current article fields", async () => {
     const { POST, GET } = await import("./[id]/versions/route");
     await prisma.article.update({
+      data: { tag: "snapshot", title: "Versioned Title" },
       where: { id: testArticleId },
-      data: { title: "Versioned Title", tag: "snapshot" },
     });
 
     const saveRes = await POST(
       new Request(
         `http://localhost/api/cms/articles/${testArticleId}/versions`,
         {
-          method: "POST",
           headers: cmsHeaders("editor"),
+          method: "POST",
         }
       ),
       { params: Promise.resolve({ id: testArticleId }) }
@@ -166,8 +166,8 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
       new Request(
         `http://localhost/api/cms/articles/${testArticleId}/versions`,
         {
-          method: "GET",
           headers: cmsHeaders("editor"),
+          method: "GET",
         }
       ),
       { params: Promise.resolve({ id: testArticleId }) }
@@ -187,16 +187,14 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
     const batchArticle = await prisma.article.create({
       data: {
         slug: `batch-${Date.now().toString(36)}`,
-        title: "Batch Article",
         status: "draft",
+        title: "Batch Article",
       },
     });
 
     try {
       const res = await POST(
         new Request("http://localhost/api/cms/articles/batch", {
-          method: "POST",
-          headers: cmsHeaders("editor"),
           body: JSON.stringify({
             operations: [
               {
@@ -207,6 +205,8 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
               { action: "publish", articleIds: [batchArticle.id] },
             ],
           }),
+          headers: cmsHeaders("editor"),
+          method: "POST",
         })
       );
       expect(res.status).toBe(200);
@@ -216,7 +216,7 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
       };
       expect(body.ok).toBe(false);
       expect(body.results).toEqual([
-        { action: "set_tags", status: 200, count: 1 },
+        { action: "set_tags", count: 1, status: 200 },
         { action: "publish", status: 403 },
       ]);
 
@@ -237,9 +237,9 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
       new Request(
         `http://localhost/api/cms/articles/${testArticleId}/schedule`,
         {
-          method: "POST",
-          headers: cmsHeaders("admin"),
           body: JSON.stringify({ scheduledAt: future }),
+          headers: cmsHeaders("admin"),
+          method: "POST",
         }
       ),
       { params: Promise.resolve({ id: testArticleId }) }
@@ -253,8 +253,8 @@ describe.skipIf(skip)("CMS article lifecycle (issue #129)", () => {
     // Set scheduledAt to the past
     const past = new Date(Date.now() - 60_000).toISOString();
     await prisma.article.update({
+      data: { scheduledAt: new Date(past), status: "scheduled" },
       where: { id: testArticleId },
-      data: { status: "scheduled", scheduledAt: new Date(past) },
     });
 
     const { GET } = await import("../../stories/route");

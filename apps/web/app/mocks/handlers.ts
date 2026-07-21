@@ -80,7 +80,7 @@ async function handleRedemption(body: {
   const now = new Date().toISOString();
   const payload = mockRewardFor(item, now);
   const id = `red_${Date.now().toString(36)}`;
-  const redemption = buildRedemption({ id, item, payload, now });
+  const redemption = buildRedemption({ id, item, now, payload });
 
   await db.redemptions.put(redemption);
   await db.growthItems.update(growthItemId, {
@@ -115,9 +115,9 @@ async function promoteDueScheduled(): Promise<void> {
   await Promise.all(
     due.map((a) =>
       db.articles.update(a.id, {
-        status: "published",
         publishedAt: stamp,
         scheduledAt: undefined,
+        status: "published",
       })
     )
   );
@@ -155,18 +155,18 @@ async function handleCheckIn(memberId: string) {
   const newBalance = currentLedgerBalance + pts;
 
   await db.behaviorLogs.add({
-    memberId,
     action: "check_in",
     createdAt: new Date().toISOString(),
+    memberId,
   });
 
   if (pts > 0) {
     await db.pointLedger.add({
-      memberId,
       amount: pts,
       balanceAfter: newBalance,
-      reason: "Daily check-in",
       createdAt: new Date().toISOString(),
+      memberId,
+      reason: "Daily check-in",
     });
 
     // Multi-collectible allocation (issue #67) — allocate the awarded
@@ -185,12 +185,12 @@ async function handleCheckIn(memberId: string) {
   const newBadges = await evaluateBadges(memberId);
 
   return HttpResponse.json({
+    balance: streakResult.balance > 0 ? streakResult.balance : newBalance,
+    newBadges: newBadges.map((b) => b.badgeId),
     ok: true,
     points: pts + streakResult.points,
-    balance: streakResult.balance > 0 ? streakResult.balance : newBalance,
     streak: streakResult.streak,
     streakPoints: streakResult.points,
-    newBadges: newBadges.map((b) => b.badgeId),
   });
 }
 
@@ -219,10 +219,10 @@ async function applyStreakBonus(memberId: string): Promise<{
       .toArray();
     const balance =
       ledger.length > 0 ? Math.max(...ledger.map((e) => e.balanceAfter)) : 0;
-    return { points: 0, balance, streak };
+    return { balance, points: 0, streak };
   }
   const reward = await awardPoints(memberId, "streak_bonus");
-  return { points: reward.points, balance: reward.balance, streak };
+  return { balance: reward.balance, points: reward.points, streak };
 }
 
 function getRoleFromHeader(request: Request): CmsRole {
@@ -238,10 +238,10 @@ function adminIdForRequest(request: Request): string {
   }
   const role = getRoleFromHeader(request);
   const map: Record<CmsRole, string> = {
-    editor: "admin_editor_01",
-    publisher: "admin_publisher_01",
     admin: "admin_admin_01",
     "customer-service": "admin_cs_01",
+    editor: "admin_editor_01",
+    publisher: "admin_publisher_01",
   };
   return map[role];
 }
@@ -250,7 +250,7 @@ function guardRole(request: Request, action: CmsAction) {
   const role = getRoleFromHeader(request);
   if (!can(action, role)) {
     return HttpResponse.json(
-      { error: "Forbidden", action, role },
+      { action, error: "Forbidden", role },
       { status: 403 }
     );
   }
@@ -287,8 +287,8 @@ async function applyBatchAction(
       return false;
     case "publish":
       await db.articles.update(id, {
-        status: "published",
         publishedAt: new Date().toISOString(),
+        status: "published",
       });
       return true;
     case "unpublish":
@@ -348,8 +348,8 @@ export const migratedStoriesHandlers = [
 
     return HttpResponse.json({
       items: paged,
-      total,
       page,
+      total,
       totalPages: Math.ceil(total / limit),
     });
   }),
@@ -387,17 +387,17 @@ export const migratedSearchHandlers = [
     const hits = searchArticles(q, published, limit);
     return HttpResponse.json({
       items: hits.map((h) => ({
+        cat: h.article.cat,
+        date: h.article.date,
         id: h.article.id,
+        kind: h.article.kind,
+        matchedFields: h.matchedFields,
+        score: h.score,
+        section: h.article.section,
         slug: h.article.slug,
-        title: h.article.title,
         sum: h.article.sum,
         tag: h.article.tag,
-        kind: h.article.kind,
-        cat: h.article.cat,
-        section: h.article.section,
-        date: h.article.date,
-        score: h.score,
-        matchedFields: h.matchedFields,
+        title: h.article.title,
       })),
       total: hits.length,
     });
@@ -427,11 +427,11 @@ export const migratedReaderProfileHandlers = [
     const badges = await db.memberBadges.where("memberId").equals(id).toArray();
 
     const profile = composePublicReaderProfile({
-      member,
       articles,
+      badges,
       growthItems,
       growthRules,
-      badges,
+      member,
     });
     if (!profile) {
       return HttpResponse.json({ error: "Not found" }, { status: 404 });
@@ -465,13 +465,13 @@ export const migratedSubmissionHandlers = [
     }
     try {
       const article = await createSubmission({
-        memberId: body.memberId,
         draft: {
-          title: body.title ?? "",
           bodyJson: body.bodyJson ?? "",
-          coverUrl: body.coverUrl,
           coverFocalPoint: body.coverFocalPoint,
+          coverUrl: body.coverUrl,
+          title: body.title ?? "",
         },
+        memberId: body.memberId,
       });
       return HttpResponse.json(article, { status: 201 });
     } catch (e) {
@@ -510,14 +510,14 @@ export const migratedSubmissionHandlers = [
     return HttpResponse.json({
       items: pending.map((a) => ({
         id: a.id,
-        title: a.title,
+        kind: a.kind,
         slug: a.slug,
         submittedAt: a.date,
         submittedBy: a.submittedBy ?? null,
         submitterName: a.submittedBy
           ? (memberById.get(a.submittedBy)?.name ?? a.submittedBy)
           : "Anonymous",
-        kind: a.kind,
+        title: a.title,
       })),
       total: pending.length,
     });
@@ -540,8 +540,8 @@ export const migratedSubmissionHandlers = [
       );
     }
     await db.articles.update(id, {
-      status: "published",
       publishedAt: new Date().toISOString(),
+      status: "published",
     });
     const updated = await db.articles.get(id);
     // Community reward (issue #104). Awarding through the standard
@@ -566,10 +566,10 @@ export const migratedSubmissionHandlers = [
       newBadges = awarded.map((b) => b.badgeId);
     }
     return HttpResponse.json({
-      ok: true,
       article: updated,
-      reward: reward && reward.points > 0 ? reward : undefined,
       newBadges,
+      ok: true,
+      reward: reward && reward.points > 0 ? reward : undefined,
     });
   }),
 
@@ -591,7 +591,7 @@ export const migratedSubmissionHandlers = [
     }
     await db.articles.update(id, { status: "rejected" });
     const updated = await db.articles.get(id);
-    return HttpResponse.json({ ok: true, article: updated });
+    return HttpResponse.json({ article: updated, ok: true });
   }),
 ];
 
@@ -629,11 +629,11 @@ export const migratedGrowthHandlers = [
     ]);
 
     return HttpResponse.json({
-      ok: true,
-      items: [...items].sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0)),
-      rules,
       cap: config?.maxItemsPerMember ?? GROWTH_CONFIG_DEFAULT_MAX_ITEMS,
+      items: [...items].sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0)),
       ledger,
+      ok: true,
+      rules,
       streak: computeStreak(behaviorLogs),
     });
   }),
@@ -677,10 +677,20 @@ export const handlers = [
       | { name?: unknown; ordinal?: unknown }
       | undefined;
     const article = {
-      id,
-      slug: (body.slug as string) || id,
-      kind: (body.kind as string) || "brand",
+      author: (body.author as string) || "",
+      bodyJson: (body.bodyJson as string) || "",
       cat: (body.cat as string) || "",
+      date: new Date().toLocaleDateString("en-US", {
+        day: "numeric",
+        month: "short",
+      }),
+      id,
+      imagePrompt: "",
+      imageSeed: 0,
+      img: (body.img as string) || "",
+      jp: (body.jp as string) || "",
+      kind: (body.kind as string) || "brand",
+      read: 0,
       section:
         typeof body.section === "string" && body.section
           ? (body.section as string)
@@ -693,25 +703,15 @@ export const handlers = [
         series.ordinal > 0
           ? { name: series.name, ordinal: series.ordinal }
           : undefined,
+      slug: (body.slug as string) || id,
+      status: "draft",
       submittedBy:
         typeof body.submittedBy === "string" && body.submittedBy
           ? (body.submittedBy as string)
           : undefined,
+      sum: (body.sum as string) || "",
       tag: (body.tag as string) || "",
       title: (body.title as string) || "Untitled",
-      jp: (body.jp as string) || "",
-      sum: (body.sum as string) || "",
-      img: (body.img as string) || "",
-      imagePrompt: "",
-      imageSeed: 0,
-      read: 0,
-      date: new Date().toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-      }),
-      author: (body.author as string) || "",
-      status: "draft",
-      bodyJson: (body.bodyJson as string) || "",
     };
     await db.articles.put(article);
     return HttpResponse.json(article, { status: 201 });
@@ -743,9 +743,9 @@ export const handlers = [
       return HttpResponse.json({ error: "Not found" }, { status: 404 });
     }
     await db.articles.update(id, {
-      status: "published",
       publishedAt: new Date().toISOString(),
       scheduledAt: undefined,
+      status: "published",
     });
     return HttpResponse.json({ ok: true, status: "published" });
   }),
@@ -768,8 +768,8 @@ export const handlers = [
     const id = params.id as string;
     const body = (await request.json()) as { scheduledAt: string };
     await db.articles.update(id, {
-      status: "scheduled",
       scheduledAt: body.scheduledAt,
+      status: "scheduled",
     });
     return HttpResponse.json({ ok: true, status: "scheduled" });
   }),
@@ -798,13 +798,13 @@ export const handlers = [
           .equals(m.id)
           .first();
         return {
-          id: m.id,
-          name: m.name,
-          email: m.email,
-          joined: m.joined,
-          deletedAt: m.deletedAt ?? null,
           balance,
+          deletedAt: m.deletedAt ?? null,
+          email: m.email,
+          id: m.id,
+          joined: m.joined,
           level: growth?.level ?? 1,
+          name: m.name,
         };
       })
     );
@@ -876,26 +876,26 @@ export const handlers = [
     );
 
     return HttpResponse.json({
-      member: {
-        id: member.id,
-        name: member.name,
-        email: member.email,
-        joined: member.joined,
-        deletedAt: member.deletedAt ?? null,
-      },
+      auditLog: auditSorted,
       balance,
-      growth: {
-        level,
-        nutrients: growth?.nutrients ?? balance,
-        currentName: currentRule?.name ?? "Seed",
-        currentJp: currentRule?.jp ?? "種",
-        nextName: nextRule?.name ?? null,
-        nextThreshold: nextRule?.threshold ?? null,
-      },
-      ledger: ledgerSorted,
       behaviorLogs: behaviorSorted,
       collections: collectedArticles,
-      auditLog: auditSorted,
+      growth: {
+        currentJp: currentRule?.jp ?? "種",
+        currentName: currentRule?.name ?? "Seed",
+        level,
+        nextName: nextRule?.name ?? null,
+        nextThreshold: nextRule?.threshold ?? null,
+        nutrients: growth?.nutrients ?? balance,
+      },
+      ledger: ledgerSorted,
+      member: {
+        deletedAt: member.deletedAt ?? null,
+        email: member.email,
+        id: member.id,
+        joined: member.joined,
+        name: member.name,
+      },
     });
   }),
 
@@ -925,9 +925,9 @@ export const handlers = [
       const reason = String(body.reason ?? "");
       try {
         const result = await adjustPoints({
-          memberId: id,
           adminId: adminIdForRequest(request),
           amount,
+          memberId: id,
           reason,
         });
         return HttpResponse.json({ ok: true, ...result });
@@ -956,8 +956,8 @@ export const handlers = [
     }
     try {
       const result = await softDeleteMember({
-        memberId: id,
         adminId: adminIdForRequest(request),
+        memberId: id,
         reason,
       });
       return HttpResponse.json({ ok: true, ...result });
@@ -984,7 +984,7 @@ export const handlers = [
       .toArray();
     const articleIds = collections.map((c) => c.articleId);
     const articles = await db.articles.where("id").anyOf(articleIds).toArray();
-    return HttpResponse.json({ collections, articles });
+    return HttpResponse.json({ articles, collections });
   }),
 
   http.post("/api/collections", async ({ request }) => {
@@ -1000,13 +1000,13 @@ export const handlers = [
       .equals([memberId, articleId])
       .first();
     if (existing) {
-      return HttpResponse.json({ ok: true, alreadySaved: true });
+      return HttpResponse.json({ alreadySaved: true, ok: true });
     }
 
     await db.collections.add({
-      memberId,
       articleId,
       createdAt: new Date().toISOString(),
+      memberId,
     });
 
     // Award points via collect rule (once-per-article)
@@ -1069,12 +1069,12 @@ export const handlers = [
       return HttpResponse.json({
         ok: true,
         ...reward,
-        points: reward.points + streakResult.points,
         balance:
           streakResult.balance > 0 ? streakResult.balance : reward.balance,
+        newBadges: newBadges.map((b) => b.badgeId),
+        points: reward.points + streakResult.points,
         streak: streakResult.streak,
         streakPoints: streakResult.points,
-        newBadges: newBadges.map((b) => b.badgeId),
       });
     }
 
@@ -1140,8 +1140,8 @@ export const handlers = [
       return HttpResponse.json(
         {
           ...comment,
-          reward: reward.points > 0 ? reward : undefined,
           newBadges,
+          reward: reward.points > 0 ? reward : undefined,
         },
         { status: 201 }
       );
@@ -1190,8 +1190,8 @@ export const handlers = [
       }
       const result = await toggleReaction({
         articleId,
-        memberId: body.memberId,
         kind: body.kind,
+        memberId: body.memberId,
       });
       // Community reward (issue #104). Award only when the toggle
       // *added* a reaction (`active === true`); removing a reaction
@@ -1232,9 +1232,9 @@ export const handlers = [
         const a = byId.get(c.articleId);
         return {
           ...c,
+          articleKind: a?.kind ?? "",
           articleSlug: a?.slug ?? "",
           articleTitle: a?.title ?? "(unknown article)",
-          articleKind: a?.kind ?? "",
         };
       }),
       total: items.length,
@@ -1251,7 +1251,7 @@ export const handlers = [
     if (!updated) {
       return HttpResponse.json({ error: "Not found" }, { status: 404 });
     }
-    return HttpResponse.json({ ok: true, comment: updated });
+    return HttpResponse.json({ comment: updated, ok: true });
   }),
 
   // Taxonomy: Categories
@@ -1366,12 +1366,12 @@ export const handlers = [
     const assets = await db.mediaAssets.toArray();
     return HttpResponse.json(
       assets.map((a) => ({
-        id: a.id,
-        filename: a.filename,
-        mimeType: a.mimeType,
         alt: a.alt,
-        focalPoint: a.focalPoint,
         createdAt: a.createdAt,
+        filename: a.filename,
+        focalPoint: a.focalPoint,
+        id: a.id,
+        mimeType: a.mimeType,
         url: a.url || (a.blob ? URL.createObjectURL(a.blob) : ""),
       }))
     );
@@ -1452,14 +1452,14 @@ export const handlers = [
       );
     }
     const asset = {
-      id: `media_${Date.now().toString(36)}`,
+      alt: body.alt || "",
+      createdAt: new Date().toISOString(),
       filename: body.filename,
+      id: `media_${Date.now().toString(36)}`,
       mimeType: body.mimeType,
       path: body.path,
       provider: body.provider || "mock",
       url: body.url,
-      alt: body.alt || "",
-      createdAt: new Date().toISOString(),
     };
     await db.mediaAssets.put(asset);
     return HttpResponse.json(asset, { status: 201 });
@@ -1498,13 +1498,13 @@ export const handlers = [
     const articleId = params.id as string;
     const body = (await request.json()) as Record<string, unknown>;
     const version = {
-      id: `ver_${Date.now().toString(36)}`,
       articleId,
-      editor: (body.editor as string) || "unknown",
-      timestamp: new Date().toISOString(),
-      status: (body.status as string) || "draft",
       bodyJson: (body.bodyJson as string) || "",
+      editor: (body.editor as string) || "unknown",
+      id: `ver_${Date.now().toString(36)}`,
+      status: (body.status as string) || "draft",
       summary: (body.summary as string) || "",
+      timestamp: new Date().toISOString(),
     };
     await db.articleVersions.put(version);
     return HttpResponse.json(version, { status: 201 });
@@ -1520,8 +1520,8 @@ export const handlers = [
       maxItemsPerMember: GROWTH_CONFIG_DEFAULT_MAX_ITEMS,
     };
     return HttpResponse.json({
-      rules: [...rules].sort((a, b) => a.level - b.level),
       config,
+      rules: [...rules].sort((a, b) => a.level - b.level),
     });
   }),
 

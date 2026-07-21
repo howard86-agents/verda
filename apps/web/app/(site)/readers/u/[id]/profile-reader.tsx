@@ -21,7 +21,6 @@ import type { PublicReaderProfile } from "@/lib/reader-profile";
  */
 export function ProfileReader({ id }: { id: string }) {
   const profileQuery = useQuery<PublicReaderProfile, Error>({
-    queryKey: ["reader-profile", id],
     queryFn: async () => {
       const res = await fetch(`/api/readers/u/${encodeURIComponent(id)}`);
       if (res.status === 404) {
@@ -32,6 +31,7 @@ export function ProfileReader({ id }: { id: string }) {
       }
       return (await res.json()) as PublicReaderProfile;
     },
+    queryKey: ["reader-profile", id],
   });
 
   if (profileQuery.isLoading) {
@@ -265,5 +265,5 @@ function formatBadgeEarned(iso: string): string {
   if (Number.isNaN(d.getTime())) {
     return "";
   }
-  return d.toLocaleDateString([], { month: "short", day: "numeric" });
+  return d.toLocaleDateString([], { day: "numeric", month: "short" });
 }

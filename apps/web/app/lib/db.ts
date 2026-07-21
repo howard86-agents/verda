@@ -349,18 +349,18 @@ const db = new Dexie("verda") as Dexie & {
 
 db.version(1).stores({
   articles: "id, slug, kind, cat, tag, status",
-  members: "id, email",
+  articleVersions: "id, articleId, timestamp",
   behaviorLogs:
     "++id, memberId, action, articleId, [memberId+action+articleId]",
-  pointLedger: "++id, memberId",
-  growthItems: "++id, memberId",
-  collections: "++id, memberId, articleId, [memberId+articleId]",
   categories: "id, name",
-  tags: "id, name",
-  rewardRules: "id, action",
+  collections: "++id, memberId, articleId, [memberId+articleId]",
+  growthItems: "++id, memberId",
   growthRules: "level",
   mediaAssets: "id, filename, mimeType",
-  articleVersions: "id, articleId, timestamp",
+  members: "id, email",
+  pointLedger: "++id, memberId",
+  rewardRules: "id, action",
+  tags: "id, name",
 });
 
 // v2 — additive on the v1 schema. Combines:
@@ -369,9 +369,9 @@ db.version(1).stores({
 //   - issue #31: auditLog table (point_adjust + member_delete trail) and a
 //     deletedAt index on members so the active list can filter on it
 db.version(2).stores({
+  auditLog: "++id, memberId, action, createdAt",
   growthConfig: "id",
   members: "id, email, deletedAt",
-  auditLog: "++id, memberId, action, createdAt",
 });
 
 // v3 — issue #67: multi-collectible growth.

@@ -68,10 +68,10 @@ export async function toggleReaction(args: {
     .first();
   if (existing?.id == null) {
     const row: Reaction = {
-      memberId: args.memberId,
       articleId: args.articleId,
-      kind: args.kind,
       createdAt: new Date().toISOString(),
+      kind: args.kind,
+      memberId: args.memberId,
     };
     await db.reactions.add(row);
   } else {

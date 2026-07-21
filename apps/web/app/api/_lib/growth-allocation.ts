@@ -24,8 +24,8 @@ export async function allocateGrowth(
   const maxThreshold = lastRule?.threshold ?? 300;
 
   let activeItem = await tx.growthItem.findFirst({
-    where: { userId, completedAt: null },
     orderBy: { sequence: "desc" },
+    where: { completedAt: null, userId },
   });
 
   if (!activeItem) {
@@ -34,7 +34,7 @@ export async function allocateGrowth(
       return;
     }
     activeItem = await tx.growthItem.create({
-      data: { userId, nutrients: 0, level: 1, sequence: itemCount + 1 },
+      data: { level: 1, nutrients: 0, sequence: itemCount + 1, userId },
     });
   }
 
@@ -46,12 +46,12 @@ export async function allocateGrowth(
     if (newNutrients >= maxThreshold) {
       const overflow = newNutrients - maxThreshold;
       await tx.growthItem.update({
-        where: { id: currentItem.id },
         data: {
-          nutrients: maxThreshold,
-          level: lastRule?.level ?? 4,
           completedAt: new Date(),
+          level: lastRule?.level ?? 4,
+          nutrients: maxThreshold,
         },
+        where: { id: currentItem.id },
       });
       remaining = overflow;
 
@@ -61,17 +61,17 @@ export async function allocateGrowth(
       }
       currentItem = await tx.growthItem.create({
         data: {
-          userId,
-          nutrients: 0,
           level: 1,
+          nutrients: 0,
           sequence: itemCount + 1,
+          userId,
         },
       });
     } else {
       const newLevel = levelFor(newNutrients, rules);
       await tx.growthItem.update({
+        data: { level: newLevel, nutrients: newNutrients },
         where: { id: currentItem.id },
-        data: { nutrients: newNutrients, level: newLevel },
       });
       remaining = 0;
     }

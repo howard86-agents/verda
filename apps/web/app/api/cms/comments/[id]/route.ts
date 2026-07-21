@@ -41,8 +41,8 @@ export async function DELETE(
   }
 
   await prisma.comment.update({
-    where: { id: commentId },
     data: { removedAt: new Date() },
+    where: { id: commentId },
   });
 
   return NextResponse.json({ ok: true });

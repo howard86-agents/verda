@@ -14,9 +14,9 @@ interface ReadNextResponse {
 }
 
 const KIND_LABEL: Record<string, string> = {
-  submission: "Reader submission · 投稿",
-  repost: "Repost · 転載",
   remix: "Remix · 編集再構成",
+  repost: "Repost · 転載",
+  submission: "Reader submission · 投稿",
 };
 
 /**
@@ -30,7 +30,6 @@ const KIND_LABEL: Record<string, string> = {
  */
 export function DetailReader({ slug }: { slug: string }) {
   const articleQuery = useQuery<Article, Error>({
-    queryKey: ["reader", slug],
     queryFn: async () => {
       const res = await fetch(`/api/stories/${encodeURIComponent(slug)}`);
       if (res.status === 404) {
@@ -41,6 +40,7 @@ export function DetailReader({ slug }: { slug: string }) {
       }
       return (await res.json()) as Article;
     },
+    queryKey: ["reader", slug],
   });
 
   if (articleQuery.isLoading) {
@@ -173,7 +173,6 @@ function ContributorList({
 
 function MoreFromReaders({ excludeId }: { excludeId: string }) {
   const moreQuery = useQuery<ReadNextResponse>({
-    queryKey: ["reader-more", excludeId],
     queryFn: async () => {
       // The reader/social store is keyed under `kind` values that aren't
       // shared with brand stories; pull a small batch of each social kind.
@@ -182,9 +181,9 @@ function MoreFromReaders({ excludeId }: { excludeId: string }) {
         kinds.map(async (k) => {
           const params = new URLSearchParams({
             kind: k,
-            sort: "latest",
-            page: "1",
             limit: "3",
+            page: "1",
+            sort: "latest",
           });
           const res = await fetch(`/api/stories?${params}`);
           if (!res.ok) {
@@ -196,6 +195,7 @@ function MoreFromReaders({ excludeId }: { excludeId: string }) {
       );
       return { items: lists.flat() };
     },
+    queryKey: ["reader-more", excludeId],
   });
   const items = (moreQuery.data?.items ?? [])
     .filter((a) => a.id !== excludeId)

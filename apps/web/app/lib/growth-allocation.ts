@@ -161,13 +161,13 @@ function spawnNextItem(
     return false;
   }
   const created: GrowthItem = {
+    createdAt: ctx.now,
+    level: levelFromNutrients(0, ctx.growthRules),
     memberId: items[0]?.memberId ?? "",
     nutrients: 0,
-    level: levelFromNutrients(0, ctx.growthRules),
     sequence: state.nextSeq,
-    createdAt: ctx.now,
   };
-  state.active = { item: created, existing: false };
+  state.active = { existing: false, item: created };
   state.slotsUsed += 1;
   state.nextSeq += 1;
   return true;
@@ -207,10 +207,10 @@ function recordUpdate(steps: AllocationStep[], item: GrowthItem): void {
     return;
   }
   const update: PlanUpdate = {
-    type: "update",
     id,
-    nutrients: item.nutrients,
     level: item.level,
+    nutrients: item.nutrients,
+    type: "update",
     ...(item.completedAt ? { completedAt: item.completedAt } : {}),
   };
   const idx = steps.findIndex((s) => s.type === "update" && s.id === id);
@@ -228,11 +228,11 @@ function recordCreate(
   ctx: AllocationContext
 ): void {
   const create: PlanCreate = {
-    type: "create",
-    sequence: item.sequence ?? fallbackSequence,
-    nutrients: item.nutrients,
-    level: item.level,
     createdAt: item.createdAt ?? ctx.now,
+    level: item.level,
+    nutrients: item.nutrients,
+    sequence: item.sequence ?? fallbackSequence,
+    type: "create",
     ...(item.completedAt ? { completedAt: item.completedAt } : {}),
   };
   const idx = steps.findIndex(
@@ -263,16 +263,16 @@ export function planAllocation(
   }
 
   const state: AllocationState = {
-    steps: [],
-    slotsUsed: itemSlotsUsed(items),
+    allocated: 0,
     nextSeq: nextSequence(items),
     remaining: delta,
-    allocated: 0,
+    slotsUsed: itemSlotsUsed(items),
+    steps: [],
   };
 
   const initialActive = activeItemOf(items);
   if (initialActive) {
-    state.active = { item: { ...initialActive }, existing: true };
+    state.active = { existing: true, item: { ...initialActive } };
   }
 
   while (state.remaining > 0) {

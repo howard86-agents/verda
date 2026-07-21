@@ -34,22 +34,22 @@ describe.skipIf(skip)("POST /api/events (issue #130)", () => {
     // Clean up any prior test data
     await prisma.behaviorLog.deleteMany({
       where: {
-        userId: TEST_USER_ID,
         action: "read_complete",
         articleId: TEST_ARTICLE,
+        userId: TEST_USER_ID,
       },
     });
 
     const { POST } = await import("./route");
     const res = await POST(
       new Request("http://localhost/api/events", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          userId: TEST_USER_ID,
           action: "read_complete",
           articleId: TEST_ARTICLE,
+          userId: TEST_USER_ID,
         }),
+        headers: { "content-type": "application/json" },
+        method: "POST",
       })
     );
     expect(res.status).toBe(200);
@@ -64,8 +64,8 @@ describe.skipIf(skip)("POST /api/events (issue #130)", () => {
 
     // Verify ledger entry was written
     const ledger = await prisma.pointLedgerEntry.findFirst({
-      where: { userId: TEST_USER_ID, reason: { contains: "read_complete" } },
       orderBy: { id: "desc" },
+      where: { reason: { contains: "read_complete" }, userId: TEST_USER_ID },
     });
     expect(ledger).not.toBeNull();
     expect(ledger?.amount).toBe(10);
@@ -75,13 +75,13 @@ describe.skipIf(skip)("POST /api/events (issue #130)", () => {
     const { POST } = await import("./route");
     const res = await POST(
       new Request("http://localhost/api/events", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          userId: TEST_USER_ID,
           action: "read_complete",
           articleId: TEST_ARTICLE,
+          userId: TEST_USER_ID,
         }),
+        headers: { "content-type": "application/json" },
+        method: "POST",
       })
     );
     expect(res.status).toBe(409);
@@ -93,21 +93,21 @@ describe.skipIf(skip)("POST /api/events (issue #130)", () => {
     today.setHours(0, 0, 0, 0);
     await prisma.behaviorLog.deleteMany({
       where: {
-        userId: TEST_USER_ID,
         action: "daily_check_in",
         createdAt: { gte: today },
+        userId: TEST_USER_ID,
       },
     });
 
     const { POST } = await import("./route");
     const res = await POST(
       new Request("http://localhost/api/events", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          userId: TEST_USER_ID,
           action: "daily_check_in",
+          userId: TEST_USER_ID,
         }),
+        headers: { "content-type": "application/json" },
+        method: "POST",
       })
     );
     expect(res.status).toBe(200);

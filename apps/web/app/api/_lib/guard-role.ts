@@ -22,7 +22,7 @@ export function guardRole(
   }
   if (!can(action, role)) {
     return NextResponse.json(
-      { error: "Forbidden", action, role },
+      { action, error: "Forbidden", role },
       { status: 403 }
     );
   }

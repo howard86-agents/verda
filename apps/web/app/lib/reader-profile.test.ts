@@ -13,51 +13,51 @@ import {
 } from "./reader-profile";
 
 const RULES: GrowthRule[] = [
-  { level: 1, name: "Seed", jp: "種", threshold: 0 },
-  { level: 2, name: "Sprout", jp: "芽", threshold: 50 },
-  { level: 3, name: "Bloom", jp: "花", threshold: 150 },
-  { level: 4, name: "Fully grown", jp: "結実", threshold: 300 },
+  { jp: "種", level: 1, name: "Seed", threshold: 0 },
+  { jp: "芽", level: 2, name: "Sprout", threshold: 50 },
+  { jp: "花", level: 3, name: "Bloom", threshold: 150 },
+  { jp: "結実", level: 4, name: "Fully grown", threshold: 300 },
 ];
 
 function memberFixture(overrides: Partial<Member> = {}): Member {
   return {
-    id: "m_5102",
-    name: "Hana Watanabe",
     email: "hana.w@example.com",
+    id: "m_5102",
     joined: "Joined April 2024",
+    name: "Hana Watanabe",
     ...overrides,
   };
 }
 
 function growthFixture(overrides: Partial<GrowthItem> = {}): GrowthItem {
   return {
+    createdAt: "2025-05-01T00:00:00.000Z",
+    level: 2,
     memberId: "m_5102",
     nutrients: 60,
-    level: 2,
     sequence: 1,
-    createdAt: "2025-05-01T00:00:00.000Z",
     ...overrides,
   };
 }
 
 function articleFixture(overrides: Partial<Article> = {}): Article {
   return {
-    id: "r04",
-    slug: "small-bento-long-train",
-    kind: "submission",
+    author: "",
     cat: "",
-    tag: "reader",
-    title: "A small bento on a long train",
-    jp: "",
-    sum: "",
-    img: "linear-gradient(135deg, #f1dec0, #a07a3a)",
+    date: "6d",
+    id: "r04",
     imagePrompt: "",
     imageSeed: 504,
+    img: "linear-gradient(135deg, #f1dec0, #a07a3a)",
+    jp: "",
+    kind: "submission",
     read: 0,
-    date: "6d",
-    author: "",
-    submittedBy: "m_5102",
+    slug: "small-bento-long-train",
     status: "published",
+    submittedBy: "m_5102",
+    sum: "",
+    tag: "reader",
+    title: "A small bento on a long train",
     ...overrides,
   };
 }
@@ -83,8 +83,8 @@ describe("pickActiveGrowthItem()", () => {
 
   test("returns the newest non-completed item by sequence", () => {
     const oldDone = growthFixture({
-      sequence: 1,
       completedAt: "2025-04-01T00:00:00.000Z",
+      sequence: 1,
     });
     const newActive = growthFixture({ sequence: 2 });
     expect(pickActiveGrowthItem([oldDone, newActive])).toBe(newActive);
@@ -92,12 +92,12 @@ describe("pickActiveGrowthItem()", () => {
 
   test("falls back to the newest item when every plant is completed", () => {
     const first = growthFixture({
-      sequence: 1,
       completedAt: "2025-04-01T00:00:00.000Z",
+      sequence: 1,
     });
     const second = growthFixture({
-      sequence: 2,
       completedAt: "2025-04-15T00:00:00.000Z",
+      sequence: 2,
     });
     expect(pickActiveGrowthItem([first, second])).toBe(second);
   });
@@ -106,30 +106,30 @@ describe("pickActiveGrowthItem()", () => {
 describe("composePublicReaderProfile() — privacy contract (issue #103)", () => {
   test("returns null when the member does not exist", () => {
     const profile = composePublicReaderProfile({
-      member: undefined,
+      articles: [],
       growthItems: [],
       growthRules: RULES,
-      articles: [],
+      member: undefined,
     });
     expect(profile).toBeNull();
   });
 
   test("returns null when the member is soft-deleted", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture({ deletedAt: "2025-05-10T00:00:00.000Z" }),
+      articles: [articleFixture()],
       growthItems: [growthFixture()],
       growthRules: RULES,
-      articles: [articleFixture()],
+      member: memberFixture({ deletedAt: "2025-05-10T00:00:00.000Z" }),
     });
     expect(profile).toBeNull();
   });
 
   test("never exposes email through the public payload type", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture({ email: "secret@example.com" }),
+      articles: [articleFixture()],
       growthItems: [growthFixture()],
       growthRules: RULES,
-      articles: [articleFixture()],
+      member: memberFixture({ email: "secret@example.com" }),
     });
     expect(profile).not.toBeNull();
     if (!profile) {
@@ -146,10 +146,10 @@ describe("composePublicReaderProfile() — privacy contract (issue #103)", () =>
 
   test("never exposes nutrient counts through the public payload type", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
+      articles: [articleFixture()],
       growthItems: [growthFixture({ nutrients: 87 })],
       growthRules: RULES,
-      articles: [articleFixture()],
+      member: memberFixture(),
     });
     expect(profile).not.toBeNull();
     if (!profile) {
@@ -165,13 +165,13 @@ describe("composePublicReaderProfile() — privacy contract (issue #103)", () =>
 describe("composePublicReaderProfile() — composition", () => {
   test("includes display name and join date from the member row", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture({
-        name: "Renji Park",
-        joined: "Joined May 2024",
-      }),
+      articles: [],
       growthItems: [],
       growthRules: RULES,
-      articles: [],
+      member: memberFixture({
+        joined: "Joined May 2024",
+        name: "Renji Park",
+      }),
     });
     expect(profile?.member.name).toBe("Renji Park");
     expect(profile?.member.joined).toBe("Joined May 2024");
@@ -179,23 +179,23 @@ describe("composePublicReaderProfile() — composition", () => {
 
   test("returns growth=null when the member has no growth item yet", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
+      articles: [],
       growthItems: [],
       growthRules: RULES,
-      articles: [],
+      member: memberFixture(),
     });
     expect(profile?.growth).toBeNull();
   });
 
   test("returns the active growth item summary when present", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
+      articles: [],
       growthItems: [
-        growthFixture({ level: 1, sequence: 1, nutrients: 25 }),
-        growthFixture({ level: 3, sequence: 2, nutrients: 5 }),
+        growthFixture({ level: 1, nutrients: 25, sequence: 1 }),
+        growthFixture({ level: 3, nutrients: 5, sequence: 2 }),
       ],
       growthRules: RULES,
-      articles: [],
+      member: memberFixture(),
     });
     expect(profile?.growth?.level).toBe(3);
     expect(profile?.growth?.name).toBe("Bloom");
@@ -204,10 +204,10 @@ describe("composePublicReaderProfile() — composition", () => {
 
   test("falls back to the Seed plant when no rule matches the level", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
+      articles: [],
       growthItems: [growthFixture({ level: 99 })],
       growthRules: RULES,
-      articles: [],
+      member: memberFixture(),
     });
     expect(profile?.growth?.name).toBe("Seed");
     expect(profile?.growth?.jp).toBe("種");
@@ -215,30 +215,30 @@ describe("composePublicReaderProfile() — composition", () => {
 
   test("only shows reader-kind submissions submitted by this member", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
-      growthItems: [],
-      growthRules: RULES,
       articles: [
         articleFixture({
           id: "r04",
-          submittedBy: "m_5102",
           kind: "submission",
+          submittedBy: "m_5102",
         }),
         articleFixture({
           id: "r02",
-          submittedBy: "m_5102",
           kind: "repost",
+          submittedBy: "m_5102",
         }),
         // Brand stories never appear on a reader profile, even if
         // `submittedBy` somehow points at the member.
-        articleFixture({ id: "s01", submittedBy: "m_5102", kind: "brand" }),
+        articleFixture({ id: "s01", kind: "brand", submittedBy: "m_5102" }),
         // Items submitted by *other* members must never leak through.
         articleFixture({
           id: "r99",
-          submittedBy: "m_8201",
           kind: "submission",
+          submittedBy: "m_8201",
         }),
       ],
+      growthItems: [],
+      growthRules: RULES,
+      member: memberFixture(),
     });
     expect(profile?.submissions.map((s) => s.id).sort()).toEqual(
       ["r02", "r04"].sort()
@@ -247,14 +247,14 @@ describe("composePublicReaderProfile() — composition", () => {
 
   test("filters out unpublished or pending submissions", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
-      growthItems: [],
-      growthRules: RULES,
       articles: [
         articleFixture({ id: "r04", status: "published" }),
         articleFixture({ id: "r05", status: "pending" }),
         articleFixture({ id: "r06", status: undefined }),
       ],
+      growthItems: [],
+      growthRules: RULES,
+      member: memberFixture(),
     });
     expect(profile?.submissions.map((s) => s.id)).toEqual(["r04"]);
   });
@@ -265,14 +265,14 @@ describe("composePublicReaderProfile() — composition", () => {
     // i.e. descending lex compare. The composer matches that ordering
     // so the profile and the public listing stay consistent.
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
+      articles: [
+        articleFixture({ date: "2d", id: "r04" }),
+        articleFixture({ date: "9d", id: "r05" }),
+        articleFixture({ date: "5d", id: "r06" }),
+      ],
       growthItems: [],
       growthRules: RULES,
-      articles: [
-        articleFixture({ id: "r04", date: "2d" }),
-        articleFixture({ id: "r05", date: "9d" }),
-        articleFixture({ id: "r06", date: "5d" }),
-      ],
+      member: memberFixture(),
     });
     expect(profile?.submissions.map((s) => s.id)).toEqual([
       "r05",
@@ -283,10 +283,10 @@ describe("composePublicReaderProfile() — composition", () => {
 
   test("submission entries carry slug for /readers/[slug] linking", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
+      articles: [articleFixture({ id: "r04", slug: "small-bento-long-train" })],
       growthItems: [],
       growthRules: RULES,
-      articles: [articleFixture({ slug: "small-bento-long-train", id: "r04" })],
+      member: memberFixture(),
     });
     expect(profile?.submissions[0]?.slug).toBe("small-bento-long-train");
   });
@@ -294,29 +294,29 @@ describe("composePublicReaderProfile() — composition", () => {
 
 describe("composePublicReaderProfile() — badges (issue #105)", () => {
   function badgeFixture(badgeId: string, earnedAt: string): MemberBadge {
-    return { memberId: "m_5102", badgeId, earnedAt };
+    return { badgeId, earnedAt, memberId: "m_5102" };
   }
 
   test("returns an empty badges array when none are passed", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
+      articles: [],
       growthItems: [],
       growthRules: RULES,
-      articles: [],
+      member: memberFixture(),
     });
     expect(profile?.badges).toEqual([]);
   });
 
   test("surfaces only the catalog-stable id and earned-at timestamp", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
-      growthItems: [],
-      growthRules: RULES,
       articles: [],
       badges: [
         badgeFixture("first_read", "2025-04-10T00:00:00.000Z"),
         badgeFixture("commenter", "2025-05-01T00:00:00.000Z"),
       ],
+      growthItems: [],
+      growthRules: RULES,
+      member: memberFixture(),
     });
     expect(profile?.badges).toEqual([
       { badgeId: "first_read", earnedAt: "2025-04-10T00:00:00.000Z" },
@@ -326,15 +326,15 @@ describe("composePublicReaderProfile() — badges (issue #105)", () => {
 
   test("orders earned badges oldest-first by earnedAt", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
-      growthItems: [],
-      growthRules: RULES,
       articles: [],
       badges: [
         badgeFixture("commenter", "2025-05-01T00:00:00.000Z"),
         badgeFixture("first_read", "2025-04-10T00:00:00.000Z"),
         badgeFixture("first_submission", "2025-04-25T00:00:00.000Z"),
       ],
+      growthItems: [],
+      growthRules: RULES,
+      member: memberFixture(),
     });
     expect(profile?.badges.map((b) => b.badgeId)).toEqual([
       "first_read",
@@ -345,11 +345,11 @@ describe("composePublicReaderProfile() — badges (issue #105)", () => {
 
   test("never includes locked badges in the public payload", () => {
     const profile = composePublicReaderProfile({
-      member: memberFixture(),
-      growthItems: [],
-      growthRules: RULES,
       articles: [],
       badges: [badgeFixture("commenter", "2025-05-01T00:00:00.000Z")],
+      growthItems: [],
+      growthRules: RULES,
+      member: memberFixture(),
     });
     // Only the one earned badge surfaces; nothing about locked
     // criteria leaks through (the public profile is "earned only").

@@ -31,20 +31,20 @@ const TEST_USER_EMAIL = "submission_queue_133@example.test";
 
 function cmsHeaders(role: string): Headers {
   return new Headers({
-    "x-cms-role": role,
     "content-type": "application/json",
+    "x-cms-role": role,
   });
 }
 
 async function ensureSubmitter(): Promise<void> {
   await prisma.user.upsert({
-    where: { id: TEST_USER_ID },
-    update: { email: TEST_USER_EMAIL, name: "Submission Queue 133" },
     create: {
-      id: TEST_USER_ID,
       email: TEST_USER_EMAIL,
+      id: TEST_USER_ID,
       name: "Submission Queue 133",
     },
+    update: { email: TEST_USER_EMAIL, name: "Submission Queue 133" },
+    where: { id: TEST_USER_ID },
   });
 }
 
@@ -64,15 +64,15 @@ async function clearTestState(): Promise<void> {
 function createPendingSubmission(slug: string) {
   return prisma.article.create({
     data: {
-      slug: `test-${slug}-${Date.now().toString(36)}`,
-      kind: "submission",
       cat: "",
-      tag: "reader",
-      title: `Test submission ${slug}`,
       jp: "",
-      sum: "",
+      kind: "submission",
+      slug: `test-${slug}-${Date.now().toString(36)}`,
       status: "pending",
       submittedBy: TEST_USER_ID,
+      sum: "",
+      tag: "reader",
+      title: `Test submission ${slug}`,
     },
   });
 }
@@ -98,15 +98,15 @@ describe.skipIf(skip)("CMS submission queue (issue #133)", () => {
     // A published submission should NOT appear.
     await prisma.article.create({
       data: {
-        slug: `test-published-${Date.now().toString(36)}`,
-        kind: "submission",
         cat: "",
-        tag: "reader",
-        title: "Already published",
         jp: "",
-        sum: "",
+        kind: "submission",
+        slug: `test-published-${Date.now().toString(36)}`,
         status: "published",
         submittedBy: TEST_USER_ID,
+        sum: "",
+        tag: "reader",
+        title: "Already published",
       },
     });
 
@@ -144,7 +144,7 @@ describe.skipIf(skip)("CMS submission queue (issue #133)", () => {
     const forbidden = await POST(
       new Request(
         `http://localhost/api/cms/submissions/${article.id}/approve`,
-        { method: "POST", headers: cmsHeaders("editor") }
+        { headers: cmsHeaders("editor"), method: "POST" }
       ),
       { params: Promise.resolve({ id: article.id }) }
     );
@@ -153,7 +153,7 @@ describe.skipIf(skip)("CMS submission queue (issue #133)", () => {
     const approved = await POST(
       new Request(
         `http://localhost/api/cms/submissions/${article.id}/approve`,
-        { method: "POST", headers: cmsHeaders("publisher") }
+        { headers: cmsHeaders("publisher"), method: "POST" }
       ),
       { params: Promise.resolve({ id: article.id }) }
     );
@@ -166,7 +166,7 @@ describe.skipIf(skip)("CMS submission queue (issue #133)", () => {
     expect(stored?.publishedAt).toBeTruthy();
 
     const ledger = await prisma.pointLedgerEntry.findFirst({
-      where: { userId: TEST_USER_ID, reason: { contains: "submission" } },
+      where: { reason: { contains: "submission" }, userId: TEST_USER_ID },
     });
     expect(ledger).not.toBeNull();
     expect(ledger?.amount).toBeGreaterThan(0);
@@ -183,7 +183,7 @@ describe.skipIf(skip)("CMS submission queue (issue #133)", () => {
     const reapproved = await POST(
       new Request(
         `http://localhost/api/cms/submissions/${article.id}/approve`,
-        { method: "POST", headers: cmsHeaders("publisher") }
+        { headers: cmsHeaders("publisher"), method: "POST" }
       ),
       { params: Promise.resolve({ id: article.id }) }
     );
@@ -201,8 +201,8 @@ describe.skipIf(skip)("CMS submission queue (issue #133)", () => {
 
     const forbidden = await POST(
       new Request(`http://localhost/api/cms/submissions/${article.id}/reject`, {
-        method: "POST",
         headers: cmsHeaders("editor"),
+        method: "POST",
       }),
       { params: Promise.resolve({ id: article.id }) }
     );
@@ -210,8 +210,8 @@ describe.skipIf(skip)("CMS submission queue (issue #133)", () => {
 
     const rejected = await POST(
       new Request(`http://localhost/api/cms/submissions/${article.id}/reject`, {
-        method: "POST",
         headers: cmsHeaders("publisher"),
+        method: "POST",
       }),
       { params: Promise.resolve({ id: article.id }) }
     );
@@ -224,7 +224,7 @@ describe.skipIf(skip)("CMS submission queue (issue #133)", () => {
     expect(stored?.publishedAt).toBeNull();
 
     const ledgerCount = await prisma.pointLedgerEntry.count({
-      where: { userId: TEST_USER_ID, reason: { contains: "submission" } },
+      where: { reason: { contains: "submission" }, userId: TEST_USER_ID },
     });
     expect(ledgerCount).toBe(0);
   });

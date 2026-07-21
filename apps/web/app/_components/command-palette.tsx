@@ -84,7 +84,6 @@ export function CommandPalette() {
       const id = window.setTimeout(() => inputRef.current?.focus(), 0);
       return () => window.clearTimeout(id);
     }
-    return;
   }, [open]);
 
   // Debounce the query so we don't fire a fetch on every keystroke.
@@ -94,19 +93,19 @@ export function CommandPalette() {
   }, [query]);
 
   const resultsQuery = useQuery<SearchResponse>({
-    queryKey: ["search", debounced],
+    enabled: open,
     queryFn: async () => {
       if (!debounced.trim()) {
         return { items: [], total: 0 };
       }
-      const params = new URLSearchParams({ q: debounced, limit: "8" });
+      const params = new URLSearchParams({ limit: "8", q: debounced });
       const res = await fetch(`/api/search?${params}`);
       if (!res.ok) {
         throw new Error("Search failed");
       }
       return (await res.json()) as SearchResponse;
     },
-    enabled: open,
+    queryKey: ["search", debounced],
   });
 
   const items = resultsQuery.data?.items ?? [];

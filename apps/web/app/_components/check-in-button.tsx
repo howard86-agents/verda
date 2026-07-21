@@ -14,7 +14,6 @@ export function CheckInButton() {
   const [loading, setLoading] = useState(false);
 
   const { data: checkedIn } = useQuery({
-    queryKey: ["checkin-today", member?.id],
     enabled: !!member,
     queryFn: async () => {
       const today = new Date().toISOString().slice(0, 10);
@@ -26,6 +25,7 @@ export function CheckInButton() {
         (l) => l.action === "check_in" && l.createdAt.slice(0, 10) === today
       );
     },
+    queryKey: ["checkin-today", member?.id],
   });
 
   const handleCheckIn = useCallback(async () => {
@@ -35,9 +35,9 @@ export function CheckInButton() {
     setLoading(true);
     try {
       const res = await fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "check_in", memberId: member.id }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
       });
       if (res.ok) {
         const data = (await res.json()) as { points?: number };

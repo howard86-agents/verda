@@ -88,7 +88,7 @@ export function MediaPicker({ onSelect, onClose }: MediaPickerProps) {
             <button
               className="border border-line bg-cream text-left hover:border-vermilion"
               key={a.id}
-              onClick={() => onSelect({ id: a.id, url: a.url, alt: a.alt })}
+              onClick={() => onSelect({ alt: a.alt, id: a.id, url: a.url })}
               type="button"
             >
               <div className="aspect-square overflow-hidden">

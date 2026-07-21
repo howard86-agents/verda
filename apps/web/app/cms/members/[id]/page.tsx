@@ -45,10 +45,10 @@ function formatTime(iso: string) {
     return iso;
   }
   return d.toLocaleString([], {
-    month: "short",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    month: "short",
   });
 }
 
@@ -91,12 +91,12 @@ function PointAdjustForm({
       }
       const signed = direction === "add" ? numeric : -numeric;
       const res = await fetch(`/api/cms/members/${memberId}/point-adjust`, {
-        method: "POST",
+        body: JSON.stringify({ amount: signed, reason: reason.trim() }),
         headers: {
           "Content-Type": "application/json",
           "x-cms-role": role,
         },
-        body: JSON.stringify({ amount: signed, reason: reason.trim() }),
+        method: "POST",
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -107,15 +107,15 @@ function PointAdjustForm({
         balanceBefore: number;
       };
     },
+    onError: (e: Error) => {
+      setFeedback(null);
+      setError(e.message);
+    },
     onSuccess: (result) => {
       setError(null);
       setFeedback(`Adjusted: ${result.balanceBefore} → ${result.balanceAfter}`);
       setReason("");
       onSuccess();
-    },
-    onError: (e: Error) => {
-      setFeedback(null);
-      setError(e.message);
     },
   });
 
@@ -263,8 +263,8 @@ function RemoveMemberButton({
       const res = await fetch(
         `/api/cms/members/${memberId}?reason=${encodeURIComponent(reason.trim())}`,
         {
-          method: "DELETE",
           headers: { "x-cms-role": role },
+          method: "DELETE",
         }
       );
       if (!res.ok) {
@@ -273,11 +273,11 @@ function RemoveMemberButton({
       }
       return (await res.json()) as { deletedAt: string };
     },
+    onError: (e: Error) => setFeedback(e.message),
     onSuccess: () => {
       setFeedback("Member soft-deleted");
       onSuccess();
     },
-    onError: (e: Error) => setFeedback(e.message),
   });
 
   if (!canDelete) {
@@ -317,7 +317,6 @@ export default function CmsMemberPage() {
   const memberId = routeParams.id;
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ["cms-member", memberId],
     queryFn: async () => {
       const res = await fetch(`/api/cms/members/${memberId}`);
       if (!res.ok) {
@@ -328,6 +327,7 @@ export default function CmsMemberPage() {
       }
       return (await res.json()) as MemberPayload;
     },
+    queryKey: ["cms-member", memberId],
   });
 
   const refresh = () => {

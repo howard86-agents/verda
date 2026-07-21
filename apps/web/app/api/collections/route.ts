@@ -17,8 +17,8 @@ export async function GET(): Promise<Response> {
   }
 
   const items = await prisma.collection.findMany({
-    where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
+    where: { userId: session.user.id },
   });
 
   return NextResponse.json({ items });
@@ -39,7 +39,7 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const item = await prisma.collection.create({
-      data: { userId, articleId },
+      data: { articleId, userId },
     });
 
     // Award collect points (idempotent via behavior_logs unique constraint)
@@ -67,7 +67,7 @@ export async function DELETE(request: Request): Promise<Response> {
   }
 
   await prisma.collection.deleteMany({
-    where: { userId: session.user.id, articleId },
+    where: { articleId, userId: session.user.id },
   });
 
   return NextResponse.json({ ok: true });
@@ -84,19 +84,19 @@ async function awardCollect(userId: string, articleId: string): Promise<void> {
   try {
     await prisma.$transaction(async (tx) => {
       await tx.behaviorLog.create({
-        data: { userId, action: "collect", articleId },
+        data: { action: "collect", articleId, userId },
       });
       const last = await tx.pointLedgerEntry.findFirst({
-        where: { userId },
         orderBy: { id: "desc" },
+        where: { userId },
       });
       const balance = (last?.balanceAfter ?? 0) + rule.points;
       await tx.pointLedgerEntry.create({
         data: {
-          userId,
           amount: rule.points,
           balanceAfter: balance,
           reason: `collect: ${articleId}`,
+          userId,
         },
       });
     });
